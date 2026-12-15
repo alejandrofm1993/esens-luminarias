@@ -83,6 +83,12 @@ body:has(#screen.presenting){overflow:hidden}
 #leaveShow{display:none;position:absolute;top:12px;right:12px;z-index:1;opacity:0;transition:opacity .2s}
 .presenting #leaveShow{display:block}
 .presenting #leaveShow:is(:hover,:focus-visible,.reveal){opacity:1}
+.control-face{fill:#162f39;stroke:#a1b9bf;stroke-width:1.6}
+.control-mark{fill:#a1b9bf}
+.control-on .control-face{stroke:#80d9c6}
+.control-on .control-mark{fill:#80d9c6}
+.plan-control:is(:hover,:focus-visible) .control-face,.plan-control.selected-control .control-face{stroke:#efffff;stroke-width:2.5}
+.plan-control:is(:hover,:focus-visible) .control-mark{fill:#efffff}
 </style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
@@ -485,6 +491,18 @@ function toggleWall(c){
  c.wall[2]=!c.wall[2];
  persist();choose(circuits.indexOf(c));
 }
+function drawControlIcon(parent,wall,on,highlight=false){
+ parent.setAttribute('class',['plan-control',on?'control-on':'',highlight?'selected-control':''].join(' '));
+ if(wall){
+  svg(parent,'rect',{x:-19,y:-25,width:38,height:50,fill:'transparent'});
+  svg(parent,'rect',{class:'control-face',x:-8,y:-12,width:16,height:24,rx:4});
+  svg(parent,'rect',{class:'control-mark',x:-5,y:on?-8:3,width:10,height:5,rx:1.5});
+ }else{
+  svg(parent,'circle',{r:20,fill:'transparent'});
+  svg(parent,'circle',{class:'control-face',r:10});
+  svg(parent,'circle',{class:'control-mark',r:on?5:3});
+ }
+}
 function drawWalls(){
  const layer=$('wallLayer');
  layer.replaceChildren();
@@ -494,13 +512,7 @@ function drawWalls(){
   const title='Interruptor de '+c.id+' · '+(on?'Encendido':'Apagado');
   const g=svg(layer,'g',{transform:'translate('+x+' '+y+')',role:'switch',tabindex:0,'aria-label':title,'aria-checked':on,style:'cursor:pointer'});
   svg(g,'title').textContent=title;
-  svg(g,'rect',{x:-19,y:-25,width:38,height:50,rx:5,fill:'#f3f6fa',stroke:'#0b2031','stroke-width':2.5});
-  svg(g,'rect',{x:-15,y:-21,width:30,height:42,rx:3,fill:'#0b2031'});
-  svg(g,'rect',{x:-13,y:on?-18:-20,width:26,height:38,rx:2,fill:'#42566a'});
-  svg(g,'rect',{x:-13,y:on?-18:-1,width:26,height:19,rx:2,fill:on?'#00865d':'#182c42'});
-  svg(g,'path',{d:on?'M-12 18H12':'M-12 -18H12',stroke:'#a4b8c5','stroke-width':3});
-  svg(g,'path',{d:'M0 -13V-5',stroke:on?'#fff':'#b8c8d7','stroke-width':4,'stroke-linecap':'round'});
-  svg(g,'circle',{cx:0,cy:9,r:5,fill:'none',stroke:on?'#b8c8d7':'#fff','stroke-width':3});
+  drawControlIcon(g,true,on);
   press(g,()=>toggleWall(c));
  }
 }
@@ -1864,10 +1876,7 @@ function drawPoints(){
   for(const [n,x,y] of group.points){
    const el=svg($('switches'),'g',{transform:'translate('+x+' '+y+')',tabindex:'0',role:'button','aria-label':'Pulsador S'+n+' del telerruptor T'+group.id+' · '+group.names.join(', '),'aria-pressed':group.on,style:'cursor:pointer'});
    svg(el,'title').textContent='S'+n+' · T'+group.id+' · '+group.names.join(', ');
-   svg(el,'circle',{r:20,fill:'#050d2d',stroke:editing&&group.id===relayId?'#56ffcd':'#fff','stroke-width':3});
-   svg(el,'circle',{r:14,fill:group.on?'#af71fa':'#603999',stroke:'#d6c1ff','stroke-width':2});
-   const label=svg(el,'text',{y:5,'text-anchor':'middle',fill:'white','font-size':15,'font-weight':750,'font-family':'Arial, sans-serif'});
-   label.textContent='S'+n;
+   drawControlIcon(el,false,group.on,editing&&group.id===relayId);
    press(el,()=>{
     if(!editing){toggleRelay(group);return;}
     relayId=group.id;
