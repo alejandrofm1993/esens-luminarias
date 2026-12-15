@@ -56,7 +56,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 .placing #beams{opacity:.85}
 .placing.erasing #buttons{pointer-events:none}.placing #traffic{pointer-events:none}
 @media(min-width:1001px){#lampEditor{padding:14px}}
-</style></head>
+#sensorEditor{display:block}#sensorEditor input{width:90px}#sensorEditor .row{margin:8px 0}#sensorEditor #sensorURL{width:100%}.sensor-edit #buttons,.sensor-edit #switches{pointer-events:none}.sensor-edit #traffic{opacity:.3}#openSensors[aria-pressed=true]{background:#8ee9e9;color:#12383a}</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <main>
@@ -64,7 +64,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div class="layout">
 <section class="screen" id="screen">
 <div class="toolbar"><div class="row"><b id="sceneTitle">Vista de planta</b><small id="livePower"></small></div>
-<div class="modes"><button id="editLights" aria-pressed="false">Luminarias</button><button id="editSwitches" aria-pressed="false"><span id="switchCount">Pulsadores</span><span id="finishLabel" hidden>Probar mandos</span></button><button id="routes" aria-pressed="true">Recorridos</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button></div></div>
+<div class="modes"><button id="openSensors" aria-pressed="false">Detectores</button><button id="editLights" aria-pressed="false">Luminarias</button><button id="editSwitches" aria-pressed="false"><span id="switchCount">Pulsadores</span><span id="finishLabel" hidden>Probar mandos</span></button><button id="routes" aria-pressed="true">Recorridos</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button></div></div>
 <div id="editBar" hidden><span id="placement"></span></div><div class="drawing">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="10 136 1790 1048" id="floor" role="group" aria-label="Plano de ESENS con circuitos seleccionables y tráfico simulado">
 <defs>
@@ -104,11 +104,23 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <path d="M460 365L466 802H1382L1390 401M860 802V574M958 800V516M1063 800V518M1176 800V518M1282 800V518M1390 518L888 507V435M1382 802V1046L170 1052M1382 949H1530M579 906V1132M686 891V1119M776 905V1134M870 951V1126" stroke="#ff974e" stroke-width="3.5" stroke-dasharray="11 9" opacity=".79"/>
 <path d="M230 840V411H628V544H934V494H1370V409H1500V662H1430V856H680L658 805V544M1387 858V905H1628V928H1662L1644 1070" stroke="#54c5ff" stroke-width="4" opacity=".85"/>
 </g>
-<g id="beams"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="lampLayer" pointer-events="none"></g>
+<g id="beams"></g><g id="sensorLayer" pointer-events="none"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="lampLayer" pointer-events="none"></g>
 </svg></div>
 <div class="leg"><span><i style="--c:#ff9849" class="route"></i>Carretillas</span><span><i class="route" style="--c:#54c5ff"></i>Peatones</span><span><i style="--c:#ffda69"></i>Foco activo</span><span><i style="--c:#67838c"></i>En espera</span><span id="counts"></span><span id="relaySummary"></span></div>
 <div class="scrub"><button class="primary" id="play">Ⅱ Pausar</button><button id="restart" title="Volver al inicio" aria-label="Volver al inicio">↺</button><input id="time" type="range" min="0" max="90" value="0" step=".1" aria-label="Tiempo de simulación"><output id="clock">0:00 / 1:30</output><select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
 </section>
+<aside class="panel" id="sensorEditor" hidden><section><h2>Detectores de presencia</h2>
+<label>Circuito<select id="sensorCircuit"></select></label><p class="hint" id="sensorInfo"></p>
+<label>Detector<select id="sensorPick"></select></label>
+<button class="wide primary" id="sensorAdd">Añadir detector</button>
+<div class="row"><button id="sensorMove">Mover</button><button id="sensorAim">Orientar</button><button id="sensorDelete">Quitar</button></div>
+<label>Orientación (°)<input id="sensorAngle" type="number" min="0" max="359" step="1" value="0" required></label>
+<label>Alcance aprox. (m)<input id="sensorRange" type="number" min="1" max="40" step="0.5" value="8" required></label>
+<label>Apertura (°)<input id="sensorWidth" type="number" min="5" max="360" step="1" value="90" required></label>
+<p class="hint">0° apunta a la derecha del plano. El sector representa una cobertura ideal, sin obstáculos. El encendido responde al detector en los modos Presencia y Presencia + DALI.</p>
+<div class="row"><button id="sensorCancel">Cancelar colocación</button><button id="sensorUndo">Deshacer</button></div>
+<button class="wide" id="sensorAuto">Restaurar detección de ejemplo</button></section>
+<section><button class="wide primary" id="sensorDone">Probar simulación</button><button class="wide" id="sensorShare">Copiar enlace del diseño</button><input id="sensorURL" readonly hidden aria-label="Enlace del diseño de detectores"><p class="hint" id="sensorStatus" role="status"></p></section></aside>
 <aside id="lampEditor" class="panel" hidden>
 <section>
 <div class="row"><h2>Distribuir luminarias</h2><button id="lampUndo">Deshacer</button></div>
@@ -509,6 +521,7 @@ function placeLamp(x,y){
  $('replaceLine').checked=false;
 }
 function setLampEditor(enabled){
+ if(enabled&&detectorEditing)setSensorEditor(false);
  if(enabled&&editing)setEditor(false);
  lampEditing=enabled;
  $('normal').hidden=enabled;
@@ -709,7 +722,7 @@ function prepareDetections(){
   const positions=activeActors.map(a=>({...poseAt(a,tick/10),kind:a.vehicle?1:2}));
   circuits.forEach((c,i)=>{
    let type=0;
-   for(const p of positions) if(inside(c,p.x,p.y))type|=p.kind;
+   for(const p of positions) if(c.id in detectors ? detectors[c.id].some(s=>inSector(s,p.x,p.y)) : inside(c,p.x,p.y))type|=p.kind;
    if(type)last[i]=tick;
    if(tick>=0){c.detections[tick]=tick-last[i];c.kinds[tick]=type;}
   });
@@ -902,6 +915,136 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
+const mapUnitsPerMetre=17;
+let detectors={};
+let detectorEditing=false, detectorAction='', detectorStart=null, detectorIndex=-1, resumeDetection=false;
+const sensorUndo=[];
+function validateDetectors(obj){
+ if(!obj||Array.isArray(obj)||typeof obj!=='object')throw Error();
+ let count=0;
+ for(const [id,list] of Object.entries(obj)){
+  if(!circuits.some(c=>c.id===id)||!Array.isArray(list))throw Error();
+  count+=list.length;
+  for(const s of list){
+   if(!Array.isArray(s)||s.length!==5||!s.every(Number.isFinite))throw Error();
+   const [x,y,a,r,w]=s;
+   if(x<42||x>1754||y<186||y>1171||a<0||a>=360||r<1||r>40||w<5||w>360)throw Error();
+  }
+ }
+ if(count>150)throw Error();
+ return obj;
+}
+function inSector(s,x,y){
+ const dx=x-s[0],dy=y-s[1],radius=s[3]*mapUnitsPerMetre;
+ if(dx*dx+dy*dy>radius*radius)return false;
+ if(s[4]===360||(!dx&&!dy))return true;
+ const delta=(Math.atan2(dy,dx)*180/Math.PI-s[2]+540)%360-180;
+ return Math.abs(delta)<=s[4]/2;
+}
+function sensorId(){return $('sensorCircuit').value;}
+function sectorPoint(s,a){
+ const rad=a*Math.PI/180;
+ return [s[0]+s[3]*mapUnitsPerMetre*Math.cos(rad),s[1]+s[3]*mapUnitsPerMetre*Math.sin(rad)];
+}
+function drawSensors(){
+ const layer=$('sensorLayer');
+ layer.replaceChildren();
+ for(const [id,list] of Object.entries(detectors)){
+  list.forEach((s,i)=>{
+   const chosen=detectorEditing&&id===sensorId()&&i===detectorIndex;
+   const g=svg(layer,'g',{'pointer-events':'none'});
+   const color=chosen?'#f9d373':'#63e4e6';
+   if(detectorEditing){
+    const attrs={fill:color,'fill-opacity':chosen?.2:.095,stroke:color,'stroke-width':2};
+    const radius=s[3]*mapUnitsPerMetre;
+    if(s[4]===360)svg(g,'circle',{...attrs,cx:s[0],cy:s[1],r:radius});
+    else{
+     const p=sectorPoint(s,s[2]-s[4]/2),q=sectorPoint(s,s[2]+s[4]/2);
+     svg(g,'path',{...attrs,d:'M'+s[0]+' '+s[1]+'L'+p.join(' ')+'A'+radius+' '+radius+' 0 '+(s[4]>180?1:0)+' 1 '+q.join(' ')+'Z'});
+    }
+   }
+   svg(g,'circle',{cx:s[0],cy:s[1],r:9,fill:'#14373c',stroke:color,'stroke-width':3});
+   svg(g,'path',{d:'M0 -4L17 0L0 4Z',fill:color,transform:'translate('+s[0]+' '+s[1]+') rotate('+s[2]+')'});
+  });
+ }
+ if(detectorStart)svg(layer,'circle',{cx:detectorStart[0],cy:detectorStart[1],r:12,fill:'none',stroke:'#ffe083','stroke-width':3});
+}
+function sensorUI(){
+ const id=sensorId(),list=detectors[id]||[];
+ const s=list[detectorIndex];
+ $('sensorPick').replaceChildren();list.forEach((_,i)=>option($('sensorPick'),i,'Detector '+(i+1)+' · '+id));
+ if(s)$('sensorPick').value=detectorIndex;
+ for(const name of ['sensorMove','sensorAim','sensorDelete'])$(name).disabled=!s;
+ $('sensorUndo').disabled=!sensorUndo.length;
+ $('sensorAuto').disabled=!(id in detectors);
+ if(s&&detectorAction!=='new'){
+  $('sensorAngle').value=s[2];$('sensorRange').value=s[3];$('sensorWidth').value=s[4];
+ }
+ $('sensorAngle').disabled=!s||detectorAction==='new';
+ $('sensorInfo').textContent=!(id in detectors)?'Detección de ejemplo por pasillo.':list.length+' detectores personalizados. Basta que uno detecte presencia.';
+ $('placement').textContent=detectorAction==='new'?(detectorStart?'Pulsa hacia donde debe mirar el detector.':'Pulsa el punto del plano donde instalarías el detector.'):detectorAction==='move'?'Pulsa la nueva ubicación.':detectorAction==='aim'?'Pulsa el punto hacia el que debe mirar.':'Selecciona un detector o pulsa «Añadir detector».';
+ drawSensors();
+}
+function changedSensors(){
+ detectorStart=null;detectorAction='';
+ persist();prepareDetections();sensorUI();choose(circuits.findIndex(c=>c.id===sensorId()));
+ $('sensorStatus').textContent=message;
+}
+function sensorSnapshot(){sensorUndo.push(JSON.stringify(detectors));if(sensorUndo.length>40)sensorUndo.shift();}
+function startSensor(action){detectorAction=action;detectorStart=null;sensorUI();}
+function setSensorEditor(enabled){
+ if(enabled&&editing)setEditor(false);
+ if(enabled&&lampEditing)setLampEditor(false);
+ detectorEditing=enabled;
+ $('sensorEditor').hidden=!enabled;$('normal').hidden=enabled;$('editBar').hidden=!enabled;
+ $('screen').classList.toggle('editing',enabled);
+ $('screen').classList.toggle('sensor-edit',enabled);
+ $('openSensors').setAttribute('aria-pressed',enabled);
+ detectorAction='';detectorStart=null;
+ if(enabled){
+  resumeDetection=running;setRunning(false);
+  $('sensorCircuit').value=circuits[selected].id;detectorIndex=(detectors[sensorId()]||[]).length-1;sensorUI();
+ }else{setRunning(resumeDetection);drawSensors();choose(selected);}
+}
+function sensorClick(x,y){
+ const id=sensorId(),list=detectors[id]||[],s=list[detectorIndex];
+ if(!detectorAction){
+  let nearest=24;
+  for(const [key,items] of Object.entries(detectors))items.forEach((item,i)=>{
+   const distance=Math.hypot(x-item[0],y-item[1]);
+   if(distance<nearest){nearest=distance;$('sensorCircuit').value=key;detectorIndex=i;}
+  });
+  sensorUI();return;
+ }
+ if(detectorAction==='new'&&!detectorStart){detectorStart=[x,y];sensorUI();return;}
+ if(detectorAction==='move'&&s){sensorSnapshot();s[0]=x;s[1]=y;changedSensors();return;}
+ const origin=detectorAction==='new'?detectorStart:s;
+ if(!origin||Math.hypot(x-origin[0],y-origin[1])<4)return;
+ const angle=(Math.round(Math.atan2(y-origin[1],x-origin[0])*180/Math.PI)+360)%360;
+ if(detectorAction==='new'){
+  if(Object.values(detectors).flat().length>=150){$('sensorStatus').textContent='Se ha alcanzado el límite de 150 detectores.';return;}
+  if(!$('sensorRange').reportValidity()||!$('sensorWidth').reportValidity())return;
+  sensorSnapshot();detectors[id]=list;list.push([...origin,angle,+$('sensorRange').value,+$('sensorWidth').value]);detectorIndex=list.length-1;
+ }else{sensorSnapshot();s[2]=angle;}
+ changedSensors();
+}
+function initSensors(){
+ for(const c of circuits)option($('sensorCircuit'),c.id,c.id+' · '+c.name);
+ $('openSensors').onclick=()=>setSensorEditor(!detectorEditing);
+ $('sensorDone').onclick=()=>setSensorEditor(false);
+ $('sensorCircuit').onchange=()=>{detectorIndex=(detectors[sensorId()]||[]).length-1;startSensor('');choose(circuits.findIndex(c=>c.id===sensorId()));};
+ $('sensorPick').onchange=()=>{detectorIndex=+$('sensorPick').value;startSensor('');};
+ for(const [id,a] of [['sensorAdd','new'],['sensorAim','aim'],['sensorMove','move'],['sensorCancel','']])$(id).onclick=()=>startSensor(a);
+ for(const [name,index] of [['sensorAngle',2],['sensorRange',3],['sensorWidth',4]])$(name).onchange=()=>{
+  const s=detectors[sensorId()]?.[detectorIndex];
+  if(s&&detectorAction!=='new'&&$(name).reportValidity()){sensorSnapshot();s[index]=+$(name).value;changedSensors();}
+ };
+ $('sensorDelete').onclick=()=>{sensorSnapshot();detectors[sensorId()].splice(detectorIndex,1);detectorIndex=detectors[sensorId()].length-1;changedSensors();};
+ $('sensorAuto').onclick=()=>{sensorSnapshot();delete detectors[sensorId()];detectorIndex=-1;changedSensors();};
+ $('sensorUndo').onclick=()=>{if(sensorUndo.length){detectors=JSON.parse(sensorUndo.pop());detectorIndex=(detectors[sensorId()]||[]).length-1;changedSensors();}};
+ $('sensorShare').onclick=()=>shareDesign('sensorURL','sensorStatus');
+}
+
 const savedKey='esens.luminarias.pulsadores.1';
 const sharePrefix='#mandos=';
 const designPrefix='#diseno=';
@@ -942,7 +1085,7 @@ function activeGroups(){
 function packed(){
  const groups=activeGroups().map(g=>[g.id,g.names,g.points]);
  const changes=layoutDiff();
- if(!changes.length)return JSON.stringify(groups);
+ if(!changes.length&&!Object.keys(detectors).length)return JSON.stringify(groups);
  const models=[];
  const rows=changes.map(([id,lamps])=>[id,lamps.map(([x,y,w,price,kind,model])=>{
   const key=JSON.stringify([w,price,kind,model]);
@@ -950,7 +1093,7 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,groups,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,groups,detectors,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
@@ -961,7 +1104,7 @@ function unpack(data){
   if(!Number.isInteger(ref)||!Array.isArray(parsed.models[ref]))throw Error();
   return [x,y,...parsed.models[ref]];
  })]);
- return {groups,layout:readLayout(changes)};
+ return {groups,layout:readLayout(changes),detectors:validateDetectors(parsed.detectors??{})};
 }
 function designHash(){
  const bytes=new TextEncoder().encode(packed());
@@ -987,7 +1130,7 @@ function loadRelays(){
   if(data){
    const design=unpack(data);
    relayGroups=design.groups;
-   setLayout(design.layout);
+   setLayout(design.layout);detectors=design.detectors||{};
   }
  }catch{message='No se pudo leer el diseño. Puedes volver a abrir el enlace original.';}
  relayId=relayGroups[0]?.id||1;
@@ -1119,13 +1262,14 @@ function syncEditor(){
  $('undo').disabled=!historySteps.length;
  $('deleteGroup').disabled=!group.points.length&&!group.names.length;
  $('addGroup').disabled=relayGroups.some(g=>!g.points.length)||relayGroups.length>=18;
- $('share').disabled=!activeGroups().length&&!layoutDiff().length;
+ $('share').disabled=!activeGroups().length&&!layoutDiff().length&&!Object.keys(detectors).length;
  $('shareText').hidden=true;
  drawPoints();
  for(const c of circuits)c.lastStyle='';
  draw();
 }
 function setEditor(enabled){
+ if(enabled&&detectorEditing)setSensorEditor(false);
  if(enabled&&lampEditing)setLampEditor(false);
  editing=enabled;
  moving=0;
@@ -1167,6 +1311,7 @@ $('undo').onclick=()=>{
  changed();
 };
 $('floor').addEventListener('click',event=>{
+ if(detectorEditing){const point=planPosition(event);if(point)sensorClick(...point);return;}
  if((!editing&&!lampEditing)||event.composedPath().some(el=>el===$('switches')||el===$('buttons')))return;
  const point=planPosition(event);
  if(!point)return;
@@ -1189,7 +1334,7 @@ $('share').onclick=()=>shareDesign('shareText','editStatus');
 window.addEventListener('hashchange',()=>location.reload());
 loadRelays();
 rebuildLights();
-initLampEditor();
+initLampEditor();initSensors();drawSensors();
 drawPoints();
 
 prepareDetections();
