@@ -174,7 +174,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div id="aisleForm" hidden><label>Nombre<input id="aisleName" maxlength="36" placeholder="Nombre del pasillo"></label><label>Zona para el cálculo anual<select id="aisleZone"></select></label></div>
 <div id="circuitHub" hidden><strong id="hubName"></strong><p id="hubSummary" class="hint"></p>
 <div class="row"><button id="hubLamp">Luminarias</button><button id="hubSensor">Detectores</button><button id="hubRelay">Pulsadores y telerruptores</button></div>
-<div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button></div></div>
+<div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
 <button id="aisleShare" class="wide">Copiar enlace del diseño</button><input id="aisleURL" readonly hidden><p id="aisleMsg" role="status" class="hint"></p></section>
 <section><h2>Actividad en planta</h2><div class="readouts"><div><small>Focos activos</small><strong id="active"></strong></div><div><small>Potencia actual</small><strong id="power"></strong></div></div>
 <label>Carretillas <select id="lifts"></select></label>
@@ -284,9 +284,10 @@ function addCircuit(id,name,zone,start,end,count,width,tag,profile='sensor') {
  const index=circuits.length;
  press(button,()=>{
   if(creatingAisle)return;
-  if(lampEditing)pickCircuit(index);
-  else if(editing)assign(id);
-  else choose(index);
+  const currentIndex=circuits.findIndex(c=>c.button===button);
+  if(lampEditing)pickCircuit(currentIndex);
+  else if(editing)assign(circuits[currentIndex].id);
+  else choose(currentIndex);
  });
  option($('circuit'),index,(id===name?name:id+' · '+name));
  circuits.push({id,name,zone,start,end,length,axisX,axisY,count,lights,width,radius,profile,pools,fixtures,button,plate,label,settings:[null,null,null],lastStyle:''});
@@ -1447,6 +1448,35 @@ function renameAisle(){
  historySteps.length=0;sensorUndo.length=0;drawPoints();persist();choose(selected);
  $('aisleMsg').textContent='Nombre guardado.';
 }
+function deleteAisle(){
+ const c=circuits[selected];
+ if(!c||!aisleDefs)return;
+ if(!window.confirm('¿Eliminar «'+c.name+'» con sus luminarias y detectores? Los pulsadores compartidos seguirán controlando los demás circuitos.'))return;
+ const index=selected;
+ c.pools.parentNode.remove();
+ c.button.remove();
+ $('aisleLines').children[index].remove();
+ circuits.splice(index,1);
+ aisleDefs.splice(index,1);
+ sampleLights.splice(index,1);
+ delete detectors[c.id];
+ relayGroups=relayGroups.filter(g=>{
+  if(!g.names.includes(c.id))return true;
+  g.names=g.names.filter(name=>name!==c.id);
+  return g.names.length>0;
+ });
+ if(!currentGroup())relayId=relayGroups[0]?.id||1;
+ for(const id of ['circuit','lampCircuit','sensorCircuit']){
+  const select=$(id);
+  select.replaceChildren();
+  circuits.forEach((item,i)=>option(select,id==='sensorCircuit'?item.id:i,item.name));
+ }
+ historySteps.length=0;lightHistory.length=0;sensorUndo.length=0;
+ picked=null;firstPoint=null;detectorIndex=-1;
+ selected=Math.max(0,Math.min(index,circuits.length-1));
+ rebuildLights();prepareDetections();drawPoints();drawSensors();syncAisleControls();choose(selected);persist();
+ $('aisleMsg').textContent='Circuito «'+c.name+'» eliminado.';
+}
 function setupAisles(){
  zones.forEach((zone,i)=>option($('aisleZone'),i,zone.name));
  $('aisleNew').onclick=openAisleForm;
@@ -1464,6 +1494,7 @@ function setupAisles(){
   if(currentGroup()?.points.length)newGroup();
   if(!currentGroup().names.includes(name))assign(name);
  };
+ $('deleteAisle').onclick=deleteAisle;
  $('renameAisle').onclick=renameAisle;
  $('aisleShare').onclick=()=>shareDesign('aisleURL','aisleMsg');
  syncAisleControls();
