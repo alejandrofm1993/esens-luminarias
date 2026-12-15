@@ -44,7 +44,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 #lampEditor select,#lampEditor input:not([type=checkbox]){min-width:0;max-width:57%;padding:6px 7px;border:1px solid #c9d8d8;border-radius:7px;font:inherit}
 #lampEditor #lampCircuit,#lampEditor #lampURL{width:100%;max-width:100%;font-size:13px}
 #lampEditor .hint{margin-top:7px}
-#lampEditor .lampModes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}
+#lampEditor .lampModes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px}
 #lampEditor .replaceLine{justify-content:flex-start;font-size:12px}
 #lampEditor .row+.row,#editActions .row,#lampURL{margin-top:7px}
 #lampStatus{color:#075b50}
@@ -54,7 +54,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 .placing #buttons{opacity:.85}
 .placing .drawing{touch-action:manipulation}
 .placing #beams{opacity:.85}
-.placing #traffic{pointer-events:none}
+.placing.erasing #buttons{pointer-events:none}.placing #traffic{pointer-events:none}
 @media(min-width:1001px){#lampEditor{padding:14px}}
 </style></head>
 <body>
@@ -115,7 +115,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <label for="lampCircuit">Circuito de encendido</label>
 <select id="lampCircuit" class="wide"></select>
 <p class="hint" id="lampSummary"></p>
-<div class="lampModes"><button id="single">Un foco</button><button id="line">Fila</button><button id="editOne">Editar</button></div>
+<div class="lampModes"><button id="single">Un foco</button><button id="line">Fila</button><button id="editOne">Editar</button><button id="erase">Eliminar</button></div>
 <div id="rowControls" hidden>
 <label>Focos en la fila <input id="rowSize" type="number" min="2" max="60" step="1" value="4" required></label>
 <label>Dirección<select id="rowAxis"><option value="auto">Horizontal o vertical</option><option value="free">Libre</option></select></label>
@@ -366,6 +366,7 @@ function setLampMode(mode){
  syncLamps();
 }
 function syncLamps(){
+ $('screen').classList.toggle('erasing',lampMode==='erase');
  const target=circuits[lampCircuitIndex()];
  const group=owner(target.id);
  $('lampSummary').textContent=target.id+' · '+target.count+' focos · '+target.watts+' W'+(group?.points.length?' · T'+group.id:'');
@@ -376,9 +377,10 @@ function syncLamps(){
  $('restorePlan').disabled=!layoutDiff().length;
  $('single').setAttribute('aria-pressed',lampMode==='single');
  $('line').setAttribute('aria-pressed',lampMode==='line');
+ $('erase').setAttribute('aria-pressed',lampMode==='erase');
  $('editOne').setAttribute('aria-pressed',lampMode==='edit');
  $('rowControls').hidden=lampMode!=='line';
- $('lampProperties').hidden=lampMode==='edit'&&!picked;
+ $('lampProperties').hidden=lampMode==='erase'||(lampMode==='edit'&&!picked);
  $('editActions').hidden=!picked;
  $('moveLamp').textContent=relocating?'Cancelar traslado':'Mover';
  $('lampURL').hidden=true;
@@ -387,6 +389,7 @@ function syncLamps(){
  let instruction='Pulsa sobre el plano para añadir focos a '+target.id+'.';
  if(lampMode==='line')instruction=firstPoint?'Marca el final de la fila. Esc cancela el primer punto.':'Marca el primer y el último foco de la fila de '+target.id+'.';
  if(lampMode==='edit')instruction=picked?'Foco seleccionado en '+circuits[picked.circuit].id+'. Ajusta sus datos o pulsa «Mover».':'Selecciona una luminaria en el plano para modificarla.';
+ if(lampMode==='erase'){instruction='Pulsa el centro de cada luminaria que quieras eliminar.';$('actionHint').textContent='Puedes quitar focos de cualquier circuito. Deshacer recupera el último borrado.';}
  if(relocating)instruction='Pulsa en el nuevo emplazamiento del foco.';
  $('placement').textContent=instruction;
  $('lampLayer').replaceChildren();
@@ -465,13 +468,18 @@ function endOfRow(x,y){
 }
 function placeLamp(x,y){
  if(relocating){changeFixture('move',[x,y]);return;}
- if(lampMode==='edit'){
+ if(lampMode==='edit'||lampMode==='erase'){
   let best=20,hit=null;
   circuits.forEach((c,i)=>c.lights.forEach(([a,b],j)=>{
    const distance=Math.hypot(x-a,y-b);
    if(distance<best){best=distance;hit=[i,j];}
   }));
-  if(hit)selectFixture(...hit);
+  if(hit&&lampMode==='erase'){
+   const [circuit,index]=hit;
+   $('lampCircuit').value=circuit;
+   updateLayout(circuits.map((c,i)=>i===circuit?c.lights.filter((_,j)=>j!==index):c.lights));
+  }else if(hit)selectFixture(...hit);
+  else if(lampMode==='erase')$('actionHint').textContent='Acerca el plano o pulsa más cerca del centro del foco.';
   else $('actionHint').textContent='Pulsa en el centro de un foco. Usa «Un foco» para añadir uno nuevo.';
   return;
  }
@@ -537,6 +545,7 @@ function initLampEditor(){
  $('showLayout').onclick=()=>setLampEditor(false);
  $('single').onclick=()=>setLampMode('single');
  $('line').onclick=()=>setLampMode('line');
+ $('erase').onclick=()=>setLampMode('erase');
  $('editOne').onclick=()=>setLampMode('edit');
  $('lampCircuit').onchange=()=>{
   if(picked){syncLamps();return;}
