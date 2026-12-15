@@ -89,6 +89,16 @@ body:has(#screen.presenting){overflow:hidden}
 .control-on .control-mark{fill:#80d9c6}
 .plan-control:is(:hover,:focus-visible) .control-face,.plan-control.selected-control .control-face{stroke:#efffff;stroke-width:2.5}
 .plan-control:is(:hover,:focus-visible) .control-mark{fill:#efffff}
+#dayStudy{scroll-margin:10px}#dayStudy summary{font-weight:650;cursor:pointer;margin:16px 0 10px}
+.dayCards,.dayFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.dayCards article{padding:16px;border-radius:12px;background:#133343;color:white}.dayCards article+article{background:#11594f}
+.dayCards h3,.dayCards p{color:#e4f3f5;margin:0;font-size:14px}.dayCards strong{display:block;font-size:clamp(18px,2vw,28px);margin-top:8px}
+.dayTrack{height:6px;border-radius:6px;background:#ffffff25;margin:12px 0}.dayTrack div{height:100%;border-radius:6px;background:#9dd6f7}#daliBar{background:#75e5c4}
+.dayFields{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.dayFields label{display:grid;gap:6px;font-size:13px}.dayFields input{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbcdd4;border-radius:6px}
+.dayScroll{overflow:auto}#dayStudy table{width:100%;font-size:13px;text-align:right;border-collapse:collapse}#dayStudy :is(th,td){padding:9px;white-space:nowrap;border-bottom:1px solid #dde7e8}#dayStudy :is(th,td):first-child{text-align:left}
+#dayStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px 12px;font-size:13px}#dayStrip select,#dayStrip button{font-size:12px;padding:6px}#luxSample{display:flex;align-items:center;gap:6px}#dayStrip #seeStudy{margin-left:auto;background:#b4eddf;color:#113e39}
+.presenting #dayStrip,.editing #dayStrip{display:none}
+@media(max-width:600px){.dayCards{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
@@ -99,7 +109,8 @@ body:has(#screen.presenting){overflow:hidden}
 <section class="screen" id="screen">
 <div class="toolbar"><div class="row"><b id="sceneTitle">Vista de planta</b><small id="livePower"></small></div>
 <div class="modes"><button id="openSensors" aria-pressed="false">Detectores</button><button id="editLights" aria-pressed="false">Luminarias</button><button id="editSwitches" aria-pressed="false"><span id="switchCount">Pulsadores</span><span id="finishLabel" hidden>Probar mandos</span></button><button id="routes" aria-pressed="true">Ver trazados</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button><button id="present" title="Vista limpia a pantalla completa">▶ Simulación</button></div></div>
-<button id="leaveShow">Salir de simulación · Esc</button><div id="editBar" hidden><span id="placement"></span></div><div class="drawing">
+<button id="leaveShow">Salir de simulación · Esc</button><div id="dayStrip"><label>Prueba con presencia <select id="dayPreview"><option value="normal">Diseño actual</option><option value="direct">LED + crepuscular</option><option value="dali">DALI + crepuscular</option></select></label><span id="luxSample" hidden><input type="range" min="0" max="600" step="1" value="150" id="dayLux" aria-label="Luz natural en lux"><output id="luxLabel"></output><strong id="dayPower"></strong></span><button id="seeStudy">Comparar DALI ↓</button></div>
+<div id="editBar" hidden><span id="placement"></span></div><div class="drawing">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="10 136 1790 1048" id="floor" role="group" aria-label="Plano de ESENS con circuitos seleccionables y tráfico simulado">
 <defs>
 <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#bfd8e1" opacity=".06"/></pattern>
@@ -254,7 +265,32 @@ body:has(#screen.presenting){overflow:hidden}
 <section><h3>Ficha de zona</h3><div id="zones" class="zones"></div><strong id="zoneName"></strong><p id="zoneMode" class="hint"></p><p id="zoneInfo" class="hint"></p></section>
 </aside>
 </div>
-<section class="economy"><div class="row"><h2>Comparativa económica</h2><span class="sub" id="annualScenario"></span></div>
+<section id="dayStudy" class="economy">
+<div class="row"><h2>Crepuscular directo frente a DALI</h2><button id="seeMap">Ver plano ↑</button></div>
+<p id="scopeDay"></p>
+<div class="dayCards">
+<article><h3>LED + crepuscular directo</h3><strong id="directKwh"></strong><div class="dayTrack"><div id="directBar"></div></div><p id="directCost"></p></article>
+<article><h3>LED DALI + crepuscular</h3><strong id="daliKwh"></strong><div class="dayTrack"><div id="daliBar"></div></div><p id="daliCost"></p></article>
+</div>
+<div class="stats"><div><small>Sobrecoste DALI</small><strong id="premiumTotal"></strong></div><div><small>Ahorro anual</small><strong id="annualDelta"></strong></div><div><small>Retorno simple</small><strong id="yearsDelta"></strong></div><div><small>Ahorro neto a 10 años</small><strong id="netDelta"></strong></div></div>
+<p class="hint" id="daySource"></p>
+<details open><summary>Hipótesis editables · valores iniciales ilustrativos</summary>
+<div class="dayFields">
+<label>Consigna (lux)<input id="goalLux" value="300" min="1" max="5000"></label>
+<label>Luz parcial media (lux)<input id="midLux" value="150" min="0" max="10000"></label>
+<label>Turno con luz parcial (%)<input id="midShare" value="40" min="0" max="100"></label>
+<label>Turno con luz suficiente (%)<input id="fullShare" value="30" min="0" max="100"></label>
+<label>Extra DALI por foco (€)<input id="driverExtra" value="40" min="0" max="10000"></label>
+<label>Control directo por circuito (€)<input id="directExtra" value="60" min="0" max="100000"></label>
+<label>Control DALI por circuito (€)<input id="daliExtra" value="120" min="0" max="100000"></label>
+<label>Bus y puesta en marcha DALI (€)<input id="busExtra" value="0" min="0" max="1000000"></label>
+</div><p class="hint" id="dayMix"></p></details>
+<details open><summary>Resultado por circuito con detección</summary>
+<div class="dayScroll"><table><thead><tr><th>Circuito</th><th>Focos</th><th>Retardo</th><th>Demanda en 90 s</th><th>Directo kWh/año</th><th>DALI kWh/año</th><th>Ahorro €/año</th></tr></thead><tbody id="dayRows"></tbody></table></div></details>
+<p class="hint">La luz del plano sirve para la prueba instantánea. El cálculo anual usa los porcentajes de turno indicados. Se extrapolan las rutas activas del ciclo de 90 s con la misma ocupación en cada franja de luz. Incluye la detección automática por trazado y los detectores colocados. Se excluyen mandos manuales, focos sin asignar y circuitos sin presencia. Para el año se consideran todos los PIAs conectados.</p>
+<p class="hint">Se supone que al 100 % los LED aportan la consigna y que su potencia varía linealmente. Pendiente de validar con mediciones de lux y curvas de los drivers. Inversión limitada a focos y controles indicados. Energía a tarifa constante, sin ajuste por autoconsumo, espera ni mantenimiento.</p>
+</section>
+<section class="economy"><div class="row"><h2>Estimación general por zonas · planta completa</h2><span class="sub" id="annualScenario"></span></div>
 <div class="stats"><div><small>Inversión instalada</small><strong id="investment"></strong><small>Equipos, control y montaje</small></div><div><small>Consumo anual</small><strong id="energy"></strong><small id="energyCaption"></small></div><div><small>Coste anual de energía</small><strong id="annual"></strong><small id="annualCaption"></small></div><div><small>Retorno adicional</small><strong id="payback"></strong><small>Frente a LED por turno</small></div></div>
 <div class="details"><div><h3>Coste total a 5 años</h3><div id="comparison"></div><small>Inversión y energía a tarifa constante. Sin IVA, mantenimiento ni financiación.</small></div>
 <div><h3>Hipótesis de consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div><p class="hint">La comparativa utiliza las unidades, potencias y precios del plano. El coste fijo de los mandos se estima por zona con luminarias. Los pulsadores añadidos en el plano quedan pendientes de presupuestar. La potencia instantánea responde al tráfico y a los mandos. El cálculo anual usa los perfiles de uso de cada zona del escenario base y se mantiene independiente de la animación.</p></div></div>
@@ -1064,7 +1100,7 @@ function rebuildPaths(){
  $('pathOpen').textContent=paths.length?'Editar recorridos ('+paths.length+')':'Añadir recorridos';
 }
 function refreshPaths(){
- rebuildPaths();prepareDetections();draw();persist();
+ rebuildPaths();prepareDetections();dayRender();draw();persist();
 }
 function pathList(){
  $('pathList').replaceChildren();
@@ -1176,6 +1212,91 @@ function prepareDetections(){
   });
  }
 }
+const dayFields=['goalLux','midLux','midShare','fullShare','driverExtra','directExtra','daliExtra','busExtra'];
+const dayDefaults=[300,150,40,30,40,60,120,0];
+let dayValues=dayDefaults.slice();
+let dayView='normal';
+let previewLux=150;
+function hasPresence(c){
+ return c.count>0&&detectors[c.id]?.length!==0&&!activeWall(c)&&!owner(c.id)?.points.length&&['sensor','dali'].includes(settings(c).mode);
+}
+function demandAt(c,tick,hold){
+ return c.kinds[tick]>0||c.detections[tick]<hold*10;
+}
+function daylightLevel(dali,lux,target){
+ if(lux>=target)return 0;
+ return dali?1-lux/target:1;
+}
+function dayResult(c){
+ const [target,partial,mid,full,premium,direct,dali]=dayValues;
+ const hold=settings(c).hold;
+ let ticks=0;
+ for(let i=0;i<duration*10;i++)if(demandAt(c,i,hold))ticks++;
+ const energy=c.watts/1000*validInput('hours',3000)*ticks/(duration*10);
+ const dark=100-mid-full;
+ const directEnergy=energy*(dark+mid)/100;
+ const daliEnergy=energy*(dark+mid*daylightLevel(true,partial,target))/100;
+ return {name:c.name,count:c.count,watts:c.watts,seconds:ticks/10,hold,directEnergy,daliEnergy,
+  directCap:c.cents/100+direct,daliCap:c.cents/100+dali+c.count*premium};
+}
+function dayRender(){
+ const rows=circuits.filter(hasPresence).map(dayResult);
+ const sum=field=>rows.reduce((total,row)=>total+row[field],0);
+ const tariff=validInput('tariff',.17);
+ const [goal,partial,mid,full]=dayValues;
+ const direct=sum('directEnergy'),dali=sum('daliEnergy');
+ const initial=sum('directCap'),upgrade=sum('daliCap')+(rows.length?dayValues[7]:0);
+ const gap=upgrade-initial;
+ const saving=(direct-dali)*tariff;
+ $('scopeDay').textContent=rows.length?rows.length+' circuitos con detección · '+sum('count')+' luminarias · '+number.format(sum('watts'))+' W · '+scenarios[selectedScenario]:'Sin circuitos con presencia activa. Selecciona «LED por zonas» o configura un circuito con detector.';
+ $('daySource').textContent='Estimación con '+number.format(validInput('hours',3000))+' h/año y '+tariff.toLocaleString('es-ES')+' €/kWh. Puedes ajustar ambos valores en Hipótesis de consumo anual.';
+ $('dayMix').textContent=(100-mid-full)+' % del turno sin luz natural. Con '+partial+' lux y demanda, el LED directo trabaja al 100 % y DALI al '+decimal.format(100*daylightLevel(true,partial,goal))+' %. Con luz suficiente ambos se apagan.';
+ for(const [key,energy,cap] of [['direct',direct,initial],['dali',dali,upgrade]]){
+  $(key+'Kwh').textContent=decimal.format(energy)+' kWh/año';
+  $(key+'Cost').textContent=euros(energy*tariff)+'/año · Inversión '+euros(cap);
+  $(key+'Bar').setAttribute('style','width:'+(direct?100*energy/direct:0)+'%');
+ }
+ $('premiumTotal').textContent=euros(gap);
+ $('annualDelta').textContent=euros(saving);
+ $('yearsDelta').textContent=!rows.length?'—':gap<=0?'Sin sobrecoste':saving>0?decimal.format(gap/saving)+' años':'Sin retorno';
+ $('netDelta').textContent=euros(10*saving-gap);
+ $('dayRows').replaceChildren();
+ for(const r of rows){
+  const tr=document.createElement('tr');
+  for(const item of [r.name,r.count,r.hold+' s',decimal.format(r.seconds)+' s',decimal.format(r.directEnergy),decimal.format(r.daliEnergy),decimal.format((r.directEnergy-r.daliEnergy)*tariff)]){
+   const cell=document.createElement('td');cell.textContent=item;tr.append(cell);
+  }
+  $('dayRows').append(tr);
+ }
+}
+function validDay(values){
+ return Array.isArray(values)&&values.length===8&&values.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=[5000,10000,100,100,10000,100000,100000,1000000][i])&&values[0]>=1&&values[1]<values[0]&&values[2]+values[3]<=100;
+}
+function initDay(){
+ dayFields.forEach((id,i)=>{
+  const input=$(id);
+  input.type='number';input.step='any';input.value=dayValues[i];
+  input.oninput=()=>{
+   const values=dayFields.map(key=>$(key).valueAsNumber);
+   if(!validDay(values)){
+    $('dayMix').textContent='Se conservan los últimos valores válidos. Completa los importes, usa luz parcial menor que la consigna y porcentajes que sumen hasta 100 %.';
+    return;
+   }
+   dayValues=values;
+   dayRender();draw();persist();
+  };
+ });
+ $('dayPreview').onchange=()=>{
+  dayView=$('dayPreview').value;
+  $('luxSample').hidden=dayView==='normal';
+  $('sun').disabled=dayView!=='normal';
+  render();draw();
+ };
+ $('dayLux').oninput=()=>{previewLux=Number($('dayLux').value);draw();};
+ $('seeMap').onclick=()=>$('screen').scrollIntoView({block:'center'});
+ $('seeStudy').onclick=()=>$('dayStudy').scrollIntoView({block:'start'});
+}
+
 function lightState(c,tick){
  if(activeWall(c))return [c.wall[2]?100:0,'Interruptor · '+(c.wall[2]?'I':'0')];
  const group=owner(c.id);
@@ -1189,14 +1310,24 @@ function lightState(c,tick){
  if(mode==='manual')return [on?100:0,'Mando por pulsador'];
  const age=c.detections[tick]/10;
  const kind=c.kinds[tick];
- const occupied=kind>0||age<hold;
+ const occupied=demandAt(c,tick,hold);
+ if(dayView!=='normal'&&occupied){
+  const level=100*daylightLevel(dayView==='dali',previewLux,dayValues[0]);
+  return [level,level?'Presencia · '+previewLux+' lux naturales':'Luz natural suficiente'];
+ }
  const text=kind?['','Carretilla detectada','Peatón detectado','Peatón y carretilla'][kind]:occupied?'Apagado en '+Math.ceil(hold-age)+' s':'Sin presencia';
  return [occupied?(mode==='dali'?dim:100):0,text];
 }
 function draw(){
+ let demandWatts=0;
+ if(dayView!=='normal'){
+  $('dayLux').max=Math.max(600,dayValues[0]*2,previewLux);
+  $('luxLabel').textContent=previewLux+' lx / '+dayValues[0]+' lx';
+ }
  const tick=Math.round(elapsed*10);
  let lamps=0,watts=0;
  circuits.forEach((c,i)=>{
+  if(dayView!=='normal'&&hasPresence(c)&&demandAt(c,tick,settings(c).hold))demandWatts+=c.watts-c.cutWatts;
   const [level,reason]=c.count?lightState(c,tick):[0,'Sin luminarias asignadas'];
   if(level>0) lamps+=c.count-c.cutCount;
   watts+=level*(c.watts-c.cutWatts)/100;
@@ -1213,7 +1344,7 @@ function draw(){
    c.lastStyle=key;
   }
   if(i===selected){
-   const status=c.id+' · '+(level?level+' %':'Apagado')+' · '+(c.count-c.cutCount)+' focos disponibles';
+   const status=c.id+' · '+(level?decimal.format(level)+' %':'Apagado')+' · '+(c.count-c.cutCount)+' focos disponibles';
    if($('level').textContent!==status)$('level').textContent=status;
    if($('reason').textContent!==reason)$('reason').textContent=reason;
    $('state').className=level?'state':'state off';
@@ -1227,6 +1358,11 @@ function draw(){
    const swing=7*Math.sin(elapsed*9+a.index);
    a.limbs.forEach((el,i)=>el.setAttribute('transform','translate('+([1,-1,-1,1][i]*swing)+' 0)'));
   }
+ }
+ if(dayView!=='normal'){
+  const powerAt=dali=>number.format(demandWatts*daylightLevel(dali,previewLux,dayValues[0]));
+  const label='Directo '+powerAt(false)+' W · DALI '+powerAt(true)+' W';
+  if($('dayPower').textContent!==label)$('dayPower').textContent=label;
  }
  const power=(watts/1000).toFixed(2).replace('.',',')+' kW';
  $('active').textContent=lamps+' / '+totalLamps;
@@ -1289,6 +1425,7 @@ function choose(index){
  draw();
 }
 function render(){
+ dayRender();
  const hours=validInput('hours',3000);
  const tariff=validInput('tariff',.17);
  const options=scenarios.map((_,i)=>totals(i,hours,tariff));
@@ -1310,7 +1447,7 @@ function render(){
  const ceiling=Math.max(1,...options.map(o=>o.total));
  $('comparison').innerHTML=options.map((o,i)=>'<div class="bar-row'+(i===selectedScenario?' active':'')+'"><span>'+scenarios[i]+'</span><div class="track"><div class="bar" style="width:'+(100*o.total/ceiling)+'%"></div></div><strong>'+euros(o.total)+'</strong></div>').join('');
  const changed=layoutDiff().length>0||activeGroups().length>0||circuits.some(c=>settings(c).mode!==defaults(c,selectedScenario).mode||settings(c).hold!==5);
- $('sceneTitle').textContent=scenarios[selectedScenario]+(changed?' · Ajustado':'');
+ $('sceneTitle').textContent=dayView==='normal'?scenarios[selectedScenario]+(changed?' · Ajustado':''):(dayView==='dali'?'DALI':'LED')+' + crepuscular · Solo presencia';
 }
 scenarios.forEach((s,i)=>{
  const b=document.createElement('button');
@@ -1347,7 +1484,7 @@ $('hold').oninput=e=>{
  render();draw();
 };
 $('sun').onchange=draw;
-for(const id of ['people','lifts'])$(id).onchange=()=>{prepareDetections();draw();};
+for(const id of ['people','lifts'])$(id).onchange=()=>{prepareDetections();dayRender();draw();};
 for(const id of ['hours','tariff'])$(id).oninput=render;
 $('routes').onclick=()=>{
  routes=!routes;
@@ -1618,12 +1755,13 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,paths,customOnly,groups,walls,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,dayValues,paths,customOnly,groups,walls,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
  if(Array.isArray(parsed))return {groups:decodeGroups(data),layout:sampleLights};
  if(parsed.v!==2||!Array.isArray(parsed.models)||parsed.models.length>500||!Array.isArray(parsed.rows))throw Error();
+ if(validDay(parsed.dayValues))dayValues=parsed.dayValues;
  if(parsed.aisles!=null)installAisles(parsed.aisles);
  paths=Array.isArray(parsed.paths)?parsed.paths.filter(validPath).slice(0,30):[];
  customOnly=parsed.customOnly===true;
@@ -2293,6 +2431,7 @@ function setupAisles(){
 }
 
 loadRelays();
+initDay();
 rebuildPaths();
 initSave();
 rebuildLights();
