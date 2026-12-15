@@ -56,7 +56,17 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 .placing #beams{opacity:.85}
 .placing.erasing #buttons{pointer-events:none}.placing #traffic{pointer-events:none}
 @media(min-width:1001px){#lampEditor{padding:14px}}
-#sensorEditor{display:block}#sensorEditor input{width:90px}#sensorEditor .row{margin:8px 0}#sensorEditor #sensorURL{width:100%}.sensor-edit #buttons,.sensor-edit #switches{pointer-events:none}.sensor-edit #traffic{opacity:.3}#openSensors[aria-pressed=true]{background:#8ee9e9;color:#12383a}#userCircuits input{width:62%;min-width:0;padding:6px;border:1px solid #c9d8d8;border-radius:6px}#circuitHub{margin:8px 0}#hubSummary{margin:5px 0}#userCircuits .row{justify-content:flex-start;gap:4px}#userCircuits .row button{padding:5px}#normal{display:block}#normal section{margin:10px 0}#aisleURL{width:100%}#renameBox button{margin-top:5px}</style></head>
+#sensorEditor{display:block}#sensorEditor input{width:90px}#sensorEditor .row{margin:8px 0}#sensorEditor #sensorURL{width:100%}.sensor-edit #buttons,.sensor-edit #switches{pointer-events:none}.sensor-edit #traffic{opacity:.3}#openSensors[aria-pressed=true]{background:#8ee9e9;color:#12383a}#userCircuits input{width:62%;min-width:0;padding:6px;border:1px solid #c9d8d8;border-radius:6px}#circuitHub{margin:8px 0}#hubSummary{margin:5px 0}#userCircuits .row{justify-content:flex-start;gap:4px}#userCircuits .row button{padding:5px}#normal{display:block}#normal section{margin:10px 0}#aisleURL{width:100%}#renameBox button{margin-top:5px}#electric{width:min(590px,94vw);max-height:90vh;overflow:auto;border:0;border-radius:16px;color:#153342;padding:22px;box-shadow:0 20px 70px #001c3044;font-size:14px}
+#electric::backdrop{background:#061f32a6}
+#electric .eGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#electric label{display:grid;align-content:end;gap:4px;font-size:13px}
+#electric input,#electric select{width:100%;padding:8px;border:1px solid #aac1ca;border-radius:6px;box-sizing:border-box}
+#electric .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#electric .eList{max-height:27vh;overflow:auto}
+#electric .eList .row{padding:9px;background:#e6f5f2;margin:4px 0;border-radius:6px}
+#electric .wide,#eOpen{margin-top:8px}
+#electric summary{cursor:pointer}
+</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <main>
@@ -174,7 +184,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div id="aisleForm" hidden><label>Nombre<input id="aisleName" maxlength="36" placeholder="Nombre del pasillo"></label><label>Zona para el cálculo anual<select id="aisleZone"></select></label></div>
 <div id="circuitHub" hidden><strong id="hubName"></strong><p id="hubSummary" class="hint"></p>
 <div class="row"><button id="hubLamp">Luminarias</button><button id="hubSensor">Detectores</button><button id="hubRelay">Pulsadores y telerruptores</button></div>
-<div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
+<button id="eOpen" class="wide">Cálculo eléctrico · AUTO</button><div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
 <button id="aisleShare" class="wide">Copiar enlace del diseño</button><input id="aisleURL" readonly hidden><p id="aisleMsg" role="status" class="hint"></p></section>
 <section><h2>Actividad en planta</h2><div class="readouts"><div><small>Focos activos</small><strong id="active"></strong></div><div><small>Potencia actual</small><strong id="power"></strong></div></div>
 <label>Carretillas <select id="lifts"></select></label>
@@ -199,6 +209,29 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div class="details"><div><h3>Coste total a 5 años</h3><div id="comparison"></div><small>Inversión y energía a tarifa constante. Sin IVA, mantenimiento ni financiación.</small></div>
 <div><h3>Hipótesis de consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div><p class="hint">La comparativa utiliza las unidades, potencias y precios del plano. El coste fijo de los mandos se estima por zona con luminarias. Los pulsadores añadidos en el plano quedan pendientes de presupuestar. La potencia instantánea responde al tráfico y a los mandos. El cálculo anual usa los perfiles de uso de cada zona del escenario base y se mantiene independiente de la animación.</p></div></div>
 <p class="note">Demostración con <span id="lampCount"></span> focos y <span id="ratedPower"></span> de potencia instalada. El ejemplo parte de 100 W y 115 € por foco instalado. Distribución, tiempos, regulación y costes ilustrativos. Las rutas se basan en las marcas anteriores. Pendiente de confirmar su correspondencia con los recorridos actuales de Fase II. Los símbolos se han ampliado para facilitar la lectura. Quedan por validar la detección, los niveles de iluminación y la uniformidad.</p></section></main>
+<dialog id="electric">
+<div class="row"><h2>Cálculo eléctrico</h2><button id="eClose">Cerrar</button></div>
+<p id="eTitle"></p>
+<form id="eForm">
+<div class="eGrid">
+<label>A por luminaria<input id="eAmp" type="number" step="any" min="0.001" max="100" required></label>
+<label>Longitud máxima de ida (m)<input id="eLength" type="number" step="any" min="0.1" max="10000" required></label>
+<label>Sección Cu (mm²)<select id="eSize"><option>1.5</option><option>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option>25</option></select></label>
+<label>Caída previa (%)<input id="ePrev" type="number" min="0" max="100" step="any" required></label>
+<label>Iz corregida (A) · opcional<input id="eIz" type="number" min="0.01" max="1000" step="any" placeholder="Pendiente"></label>
+<label>Máx. LED por PIA según fabricante<input id="eMax" type="number" min="1" max="500" placeholder="Pendiente"></label>
+</div>
+<p class="hint">230 V monofásico · PIA 10 A · límite interno 80 % (8 A) · caída total objetivo &lt; 3 %. Usa la intensidad de entrada a plena carga del modelo más exigente del pasillo.</p>
+<div id="eResult" aria-live="polite"></div>
+<button id="eAuto" type="submit" class="primary wide">AUTO · Generar circuitos</button>
+<button type="button" class="wide" id="eReset">Quitar reparto automático</button>
+</form>
+<p id="eNote" role="status"></p>
+<details><summary>Hipótesis y comprobaciones pendientes</summary>
+<p>Se reparte cada pasillo desde su primer extremo, con el mínimo de líneas iguales en sección y cargas equilibradas. Se supone toda la carga al final del recorrido más largo de cada salida. La caída previa incluye los tramos comunes.</p>
+<p>ΔV ≈ 2 × longitud × intensidad × 0,0225 / sección. Resistencia de cobre estimada en caliente, sin reactancia. Referencia general de alumbrado según ITC-BT-19. Confirma el origen de la instalación y la caída disponible.</p>
+<p>Predimensionado. Verifica intensidad admisible con agrupamiento y temperatura, curva y arranque de drivers, cortocircuito, poder de corte, desconexión y diferenciales. Abrir un PIA simula el corte hasta reconectarlo, editar la distribución o recargar. Los costes anuales mantienen el perfil de uso del pasillo. El presupuesto excluye estas protecciones y el cableado.</p></details>
+</dialog>
 <script>
 const zones = [
  {id:'Z1', name:'Pasillos entre estanterías', x:59, y:50,
@@ -360,6 +393,7 @@ function rebuildLights(){
    if(kind===1)svg(symbol,'rect',{x:-12,y:-3.5,width:24,height:7,rx:2});
    if(kind===2)svg(symbol,'path',{d:'M-8 -7H8V7H-8ZM-4 8V11H4V8'});
   }
+  distribute(c);
   const zone=zones[c.zone];
   zone.lamps+=c.count;
   zone.watts+=c.watts;
@@ -761,8 +795,8 @@ function draw(){
  let lamps=0,watts=0;
  circuits.forEach((c,i)=>{
   const [level,reason]=c.count?lightState(c,tick):[0,'Sin luminarias asignadas'];
-  if(level>0) lamps+=c.count;
-  watts+=level*c.watts/100;
+  if(level>0) lamps+=c.count-c.cutCount;
+  watts+=level*(c.watts-c.cutWatts)/100;
   const highlight=editing ? !!currentGroup()?.names.includes(c.id) : i===selected;
   const key=level+'-'+highlight;
   if(c.lastStyle!==key){
@@ -776,7 +810,7 @@ function draw(){
    c.lastStyle=key;
   }
   if(i===selected){
-   const status=c.id+' · '+(level?level+' %':'Apagado')+' · '+c.count+' focos';
+   const status=c.id+' · '+(level?level+' %':'Apagado')+' · '+(c.count-c.cutCount)+' focos disponibles';
    if($('level').textContent!==status)$('level').textContent=status;
    if($('reason').textContent!==reason)$('reason').textContent=reason;
    $('state').className=level?'state':'state off';
@@ -803,7 +837,7 @@ function choose(index){
  const chosen=circuits[index];
  $('hubName').textContent=chosen.name;
  const relay=owner(chosen.id);
- $('hubSummary').textContent=chosen.count+' luminarias · '+(detectors[chosen.id]?.length??0)+' detectores colocados · '+(relay?.points.length||0)+' pulsadores'+(relay?' · T'+relay.id:'');
+ $('hubSummary').textContent=chosen.count+' luminarias · '+(detectors[chosen.id]?.length??0)+' detectores colocados · '+(relay?.points.length||0)+' pulsadores'+(relay?' · T'+relay.id:'')+branchSummary(chosen);
  $('renameBox').hidden=aisleDefs===null;
  $('renameInput').value=chosen.name;
  selected=index;
@@ -1105,7 +1139,8 @@ function activeGroups(){
 function packed(){
  const groups=activeGroups().map(g=>[g.id,g.names,g.points]);
  const changes=layoutDiff();
- if(aisleDefs===null&&!changes.length&&!Object.keys(detectors).length)return JSON.stringify(groups);
+ const electrical=circuits.filter(c=>c.electrical).map(c=>[c.id,c.electrical]);
+ if(!electrical.length&&aisleDefs===null&&!changes.length&&!Object.keys(detectors).length)return JSON.stringify(groups);
  const models=[];
  const rows=changes.map(([id,lamps])=>[id,lamps.map(([x,y,w,price,kind,model])=>{
   const key=JSON.stringify([w,price,kind,model]);
@@ -1113,13 +1148,20 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,groups,detectors,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,groups,detectors,electrical,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
  if(Array.isArray(parsed))return {groups:decodeGroups(data),layout:sampleLights};
  if(parsed.v!==2||!Array.isArray(parsed.models)||parsed.models.length>500||!Array.isArray(parsed.rows))throw Error();
  if(parsed.aisles!=null)installAisles(parsed.aisles);
+ if(Array.isArray(parsed.electrical)){
+  for(const entry of parsed.electrical){
+   if(!Array.isArray(entry))continue;
+   const c=circuits.find(item=>item.id===entry[0]);
+   if(c&&validElectrical(entry[1]))c.electrical=entry[1];
+  }
+ }
  const groups=decodeGroups(JSON.stringify(parsed.groups));
  const changes=parsed.rows.map(([id,items])=>[id,items.map(([x,y,ref])=>{
   if(!Number.isInteger(ref)||!Array.isArray(parsed.models[ref]))throw Error();
@@ -1477,6 +1519,131 @@ function deleteAisle(){
  rebuildLights();prepareDetections();drawPoints();drawSensors();syncAisleControls();choose(selected);persist();
  $('aisleMsg').textContent='Circuito «'+c.name+'» eliminado.';
 }
+const electricFields=['eAmp','eLength','eSize','ePrev','eIz','eMax'];
+function validElectrical(values){
+ if(!Array.isArray(values)||values.length!==6)return false;
+ const [amp,length,size,prev,iz,max]=values;
+ return values.every(Number.isFinite)&&amp>=.001&&amp<=100&&length>=.1&&length<=10000&&
+  [1.5,2.5,4,6,10,16,25].includes(size)&&prev>=0&&prev<=100&&iz>=0&&iz<=1000&&Number.isInteger(max)&&max>=0&&max<=500;
+}
+function electricalPlan(c,values){
+ const [amp,length,size,prev,iz,max]=values;
+ const drop=2*length*amp*.0225/size;
+ const percent=n=>prev+100*n*drop/230;
+ let limit=Math.min(500,max||500);
+ while(limit>0&&(limit*amp>8||percent(limit)>=3))limit--;
+ const issue=iz&&iz<10?'Iz inferior al calibre del PIA. Revisa la sección y la instalación.':
+  !limit?'Una luminaria ya supera el límite de intensidad o agota la caída disponible.':
+  !c.lights.length?'Añade luminarias al pasillo.':'';
+ const branches=[];
+ if(!issue){
+  const count=Math.ceil(c.lights.length/limit);
+  const position=([x,y])=>x*c.axisX+y*c.axisY;
+  const order=c.lights.map((_,i)=>i).sort((a,b)=>position(c.lights[a])-position(c.lights[b]));
+  let start=0;
+  for(let i=0;i<count;i++){
+   const n=Math.floor(order.length/count)+(i<order.length%count?1:0);
+   branches.push({indices:order.slice(start,start+n),amps:n*amp,volts:n*drop,total:percent(n)});
+   start+=n;
+  }
+ }
+ return {issue,branches,limit,total:percent(c.lights.length)};
+}
+function distribute(c){
+ c.branches=c.electrical?electricalPlan(c,c.electrical).branches:[];
+ c.cutCount=0;c.cutWatts=0;
+ c.lights.forEach((_,i)=>{
+  c.pools.children[i].setAttribute('opacity',1);
+  c.fixtures.children[i].setAttribute('fill','inherit');
+  c.fixtures.children[i].children[0].textContent=[c.id,lampKinds[c.lights[i][4]],c.lights[i][5],c.lights[i][2]+' W'].filter(Boolean).join(' · ');
+ });
+ c.branches.forEach((branch,i)=>{
+  for(const index of branch.indices){
+   c.fixtures.children[index].children[0].textContent=c.id+' · PIA '+(i+1)+' · '+c.lights[index][2]+' W';
+  }
+ });
+}
+function branchSummary(c){
+ if(!c.electrical)return '';
+ return c.branches.length?' · '+c.branches.length+' PIA de 10 A':' · Revisar cálculo eléctrico';
+}
+function switchBranch(c,branch,button){
+ branch.off=!branch.off;
+ const sign=branch.off?1:-1;
+ for(const i of branch.indices){
+  c.cutCount+=sign;
+  c.cutWatts+=sign*c.lights[i][2];
+  c.pools.children[i].setAttribute('opacity',branch.off?0:1);
+  c.fixtures.children[i].setAttribute('fill',branch.off?'#455664':'inherit');
+ }
+ button.textContent=branch.off?'Conectar':'Abrir';
+ draw();
+}
+function electricPreview(){
+ const c=circuits[selected];
+ const output=$('eResult');
+ output.replaceChildren();
+ $('eAuto').disabled=true;
+ $('eAuto').textContent='AUTO · Generar circuitos';
+ $('eNote').textContent='';
+ if(!$('eForm').checkValidity())return;
+ const values=electricFields.map(id=>Number($(id).value));
+ if(!validElectrical(values))return;
+ const [amp,,,,iz,max]=values;
+ const plan=electricalPlan(c,values);
+ const applied=JSON.stringify(values)===JSON.stringify(c.electrical);
+ const fmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:3});
+ function line(text){
+  const p=document.createElement('p');p.textContent=text;output.append(p);
+ }
+ const current=c.lights.length*amp;
+ line('Una sola línea · '+fmt(current)+' A · '+fmt(current*10)+' % del PIA · caída total '+fmt(plan.total)+' %');
+ if(plan.issue){line(plan.issue);return;}
+ line((applied?'Reparto activo':'Propuesta')+' · '+plan.branches.length+' PIA · máximo '+plan.limit+' luminarias por línea');
+ if(!iz||!max)line('Pendiente de verificar · '+[!iz?'Iz del cable':'',!max?'arranque de los LED':''].filter(Boolean).join(' y '));
+ const list=document.createElement('div');list.className='eList';output.append(list);
+ const branches=applied?c.branches:plan.branches;
+ branches.forEach((b,i)=>{
+  const row=document.createElement('div');row.className='row';
+  const info=document.createElement('span');
+  info.textContent='PIA '+(i+1)+' · '+b.indices.length+' focos · '+fmt(b.amps)+' A ('+fmt(b.amps*10)+' %) · '+fmt(b.volts)+' V de línea · '+fmt(b.total)+' % total';
+  row.append(info);
+  if(applied){
+   const button=document.createElement('button');button.type='button';
+   button.textContent=b.off?'Conectar':'Abrir';
+   button.onclick=()=>switchBranch(c,b,button);row.append(button);
+  }
+  list.append(row);
+ });
+ $('eAuto').disabled=applied;
+ $('eAuto').textContent=applied?'AUTO activo · Reparto aplicado':'AUTO · Generar circuitos';
+}
+function setElectrical(values){
+ const c=circuits[selected];
+ c.electrical=values;
+ distribute(c);persist();choose(selected);
+ $('eReset').hidden=!values;
+ electricPreview();
+ $('eNote').textContent=message;
+}
+$('eOpen').onclick=()=>{
+ const c=circuits[selected];
+ if(!c)return;
+ $('eTitle').textContent=c.name+' · '+c.count+' luminarias · mando común';
+ const values=c.electrical||[.86,0,2.5,0,0,0];
+ electricFields.forEach((id,i)=>$(id).value=values[i]|| (i===3?'0':''));
+ $('eReset').hidden=!c.electrical;
+ $('electric').showModal();electricPreview();
+};
+$('eForm').oninput=electricPreview;
+$('eForm').onsubmit=event=>{
+ event.preventDefault();
+ const values=electricFields.map(id=>Number($(id).value));
+ if(validElectrical(values)&&!electricalPlan(circuits[selected],values).issue)setElectrical(values);
+};
+$('eClose').onclick=()=>$('electric').close();
+$('eReset').onclick=()=>setElectrical(null);
+
 function setupAisles(){
  zones.forEach((zone,i)=>option($('aisleZone'),i,zone.name));
  $('aisleNew').onclick=openAisleForm;
