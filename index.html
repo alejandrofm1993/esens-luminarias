@@ -10,7 +10,32 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}.screen{background:#102830;color:white;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 6px 18px #122d3510}.screen button,.screen select{color:#e6f4f4;background:#1f3b43;border-color:#466169}.screen button[aria-pressed=true]{color:#b4ffed;background:#204f4c;border-color:#428d81}.screen .primary{background:#8dedce;color:#0c3433;border:1px solid #8dedce;min-width:105px}.screen option{background:#173439}.toolbar{padding:10px 15px}.toolbar b{font-size:14px}.toolbar button,.toolbar select{font-size:12px;padding:6px 9px}.screen .hint,.screen small{color:#bfd2d6}.screen .modes{gap:6px}.drawing{position:relative;width:100%;background:#102630;overflow:hidden;isolation:isolate}.drawing svg{display:block;width:100%;height:auto}.leg{padding:7px 15px 10px;color:#c5d9dc;gap:14px;font-size:12px;border-bottom:1px solid #385159}.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}.leg .route{height:3px;border-radius:1px;vertical-align:middle}.scrub{display:flex;gap:10px;align-items:center;padding:11px 15px}.scrub input{flex:1;min-width:60px;accent-color:#8dedce}.scrub output{font-size:12px;font-variant-numeric:tabular-nums}.scrub select,.scrub button{padding:7px 10px}.panel,.economy{background:white;border:1px solid var(--line);border-radius:13px;padding:16px}.panel>section+section{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}.readouts{gap:6px;margin:10px 0}.readouts>div{flex:1;background:#eef5f3;border-radius:8px;padding:9px}.readouts strong{font-size:21px;letter-spacing:-.04em;display:block;font-variant-numeric:tabular-nums;white-space:nowrap}.readouts small{display:block;font-size:11.5px}.panel label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;margin-top:8px}.panel label select{padding:5px 7px;max-width:64%}.panel h2{margin-bottom:4px}.range{width:100%;margin:7px 0 0}.panel output{font-weight:700;color:var(--teal)}.state{padding:10px 11px;border:1px solid #dedfce;border-radius:8px;background:#fff9e6;font-size:13px;margin:9px 0}.state b{display:block}.state.off{background:#f1f5f6;border-color:#dbe5e6}.state span{font-size:12px}.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:9px 0 5px}.zones button{font-size:12px;padding:5px}.panel .wide{width:100%;margin-top:5px}.panel .hint{line-height:1.45}.sub{color:#567276;font-size:12px;font-weight:600}.economy{margin-top:14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:13px 0;gap:8px}.stats>div{padding:12px 15px;border-radius:9px;background:#eff5f4}.stats>div:first-child{background:#11333b;color:white}.stats>div:first-child small{color:#d1e4e6}.stats strong{font-size:clamp(21px,2vw,30px);display:block;letter-spacing:-.045em}.details{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:16px}.bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}.bar-row span{width:104px}.bar-row strong{min-width:82px;text-align:right}.bar-row.active{color:var(--teal);font-weight:bold}.track{flex:1;height:9px;border-radius:6px;background:#edf2f2}.bar{height:100%;border-radius:6px;background:#a6bebb}.active .bar{background:#08715d}.inputs{display:flex;gap:15px;flex-wrap:wrap;margin:9px 0}.inputs label{font-size:12px}.inputs input{width:115px;margin:4px 0 0;display:block}.note{margin-top:12px}.screen:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}.screen:fullscreen .drawing{flex:1;min-height:0}.screen:fullscreen svg{height:100%}.screen:fullscreen .toolbar,.screen:fullscreen .scrub{padding-left:3vw;padding-right:3vw}.screen:fullscreen .leg{justify-content:center}
 @media(min-width:1200px){.layout{grid-template-columns:minmax(0,1fr) clamp(315px,24vw,365px)}}@media(max-width:1000px){.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panel>section+section{border-top:none;padding:0;margin:0}.panel section:last-child{grid-column:span 2}.stats{grid-template-columns:1fr 1fr}}@media(max-width:640px){.panel,.details{display:block}.panel>section+section,.details>div+div{margin-top:15px}.modes button{padding:7px;font-size:12px}.toolbar,.scrub{padding:8px;gap:5px}.toolbar b{font-size:12px}.scrub output{font-size:11px}.scrub{flex-wrap:wrap}.scrub input{order:6;flex-basis:100%}.leg{font-size:11px;gap:8px}.stats>div{padding:9px}.stats strong{font-size:19px}header span.place{display:none}.screen .primary{min-width:80px}.economy,.panel{padding:12px}}
 @media print{body{background:white}header,button#full,.scrub,.no-print{display:none!important}.layout{grid-template-columns:2.5fr 1fr}.screen,.panel,.economy{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.economy{break-before:page}}
-.screen.expanded{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;border-radius:0}.screen.expanded .drawing{flex:1;min-height:0}.screen.expanded svg{height:100%}#base{mix-blend-mode:screen}button[hidden],div[hidden]{display:none!important}</style></head>
+.screen.expanded{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;border-radius:0}.screen.expanded .drawing{flex:1;min-height:0}.screen.expanded svg{height:100%}#base{mix-blend-mode:screen}button[hidden],div[hidden]{display:none!important}
+[hidden]{display:none!important}
+#editSwitches{background:#57458c;border-color:#a69acc;color:#fff}
+#editSwitches[aria-pressed=true]{background:#e5ddff;color:#40236c}
+#editBar{background:#273955;color:#f0eafa;padding:8px 14px;font-size:13px;font-weight:600}
+#editor{display:block}
+#editor .row{gap:5px}
+#editor h2,#editor .hint{margin-bottom:7px}
+#editor button{font-size:12px;padding:7px 9px}
+#editor label{display:block;font-weight:650;margin:10px 0 5px}
+#editor select{width:100%;max-width:100%;padding:8px}
+#editor #assignment{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#assignment button{padding:7px 0;font-size:12px}
+#assignment button[aria-pressed=true]{background:#57458c;border-color:#57458c}
+#pointList{max-height:162px;overflow:auto;margin-top:8px}
+#pointList .row{padding:4px;border-bottom:1px solid #dfe6ee}
+#pointList strong{margin-right:auto;font-size:12px}
+#shareText{width:100%;margin-top:7px;padding:6px;border:1px solid #becacc;border-radius:6px}
+#editStatus{margin-top:6px;color:#0a665d;font-size:12px}
+#relaySummary{color:#dfceff}
+.editing .scrub{display:none}
+.editing .drawing{cursor:crosshair}
+#switches{touch-action:manipulation}
+@media(min-width:1001px){.editing{position:sticky;top:8px}}
+@media(max-width:1000px){#editor{display:block}.editing .drawing svg{max-height:56vh}}
+</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <main>
@@ -18,8 +43,8 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div class="layout">
 <section class="screen" id="screen">
 <div class="toolbar"><div class="row"><b id="sceneTitle">Vista de planta</b><small id="livePower"></small></div>
-<div class="modes"><button id="routes" aria-pressed="true">Recorridos</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button></div></div>
-<div class="drawing">
+<div class="modes"><button id="editSwitches" aria-pressed="false"><span id="switchCount">Pulsadores</span><span id="finishLabel" hidden>Probar mandos</span></button><button id="routes" aria-pressed="true">Recorridos</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button></div></div>
+<div id="editBar" hidden><span id="placement"></span></div><div class="drawing">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="42 186 1712 985" id="floor" role="group" aria-label="Plano de ESENS con circuitos seleccionables y tráfico simulado">
 <defs>
 <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#bfd8e1" opacity=".06"/></pattern>
@@ -58,34 +83,46 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <path d="M460 365L466 802H1382L1390 401M860 802V574M958 800V516M1063 800V518M1176 800V518M1282 800V518M1390 518L888 507V371H738M1382 802V1046L170 1052M1382 949H1530M579 906V1132M686 891V1119M776 905V1134M870 951V1126" stroke="#ff974e" stroke-width="3.5" stroke-dasharray="11 9" opacity=".79"/>
 <path d="M230 840V411H628V544H934V494H1370V409H1500V662H1430V856H680L658 805V544M1387 858V905H1628V928H1662L1644 1070" stroke="#54c5ff" stroke-width="4" opacity=".85"/>
 </g>
-<g id="beams"></g><g id="buttons"></g><g id="traffic"></g>
+<g id="beams"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g>
 </svg></div>
-<div class="leg"><span><i style="--c:#ff9849" class="route"></i>Carretillas</span><span><i class="route" style="--c:#54c5ff"></i>Peatones</span><span><i style="--c:#ffda69"></i>Foco activo</span><span><i style="--c:#67838c"></i>En espera</span><span id="counts"></span></div>
+<div class="leg"><span><i style="--c:#ff9849" class="route"></i>Carretillas</span><span><i class="route" style="--c:#54c5ff"></i>Peatones</span><span><i style="--c:#ffda69"></i>Foco activo</span><span><i style="--c:#67838c"></i>En espera</span><span id="counts"></span><span id="relaySummary"></span></div>
 <div class="scrub"><button class="primary" id="play">Ⅱ Pausar</button><button id="restart" title="Volver al inicio" aria-label="Volver al inicio">↺</button><input id="time" type="range" min="0" max="90" value="0" step=".1" aria-label="Tiempo de simulación"><output id="clock">0:00 / 1:30</output><select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
 </section>
-<aside class="panel">
+<aside class="panel" id="editor" hidden>
+<section><div class="row"><h2>Pulsadores</h2><button id="undo">Deshacer</button></div>
+<p class="hint">Cada pulsador de un mismo telerruptor conmuta todo el grupo. La asignación se aplica a los tres escenarios.</p>
+<div class="row"><label for="groups">Telerruptor</label><button id="addGroup">+ Nuevo</button></div>
+<select id="groups"></select>
+<label>Circuitos que gobierna</label><div id="assignment"></div>
+<p class="hint" style="margin-top:8px">Selecciona uno o varios circuitos y pulsa en cada ubicación del plano. Puedes ampliar la vista para colocar los puntos.</p>
+<div id="pointList"></div>
+<div class="row" style="margin-top:9px"><button id="deleteGroup">Quitar grupo</button><button class="primary" id="try">Probar mandos</button></div></section>
+<section><h3>Compartir diseño</h3><p class="hint">El enlace incluye los circuitos y las posiciones. La web general conserva su configuración inicial.</p>
+<button class="wide" id="share">Copiar enlace del diseño</button><input id="shareText" aria-label="Enlace del diseño" readonly hidden><p role="status" id="editStatus"></p></section>
+</aside>
+<aside class="panel" id="normal">
 <section><h2>Actividad en planta</h2><div class="readouts"><div><small>Focos activos</small><strong id="active"></strong></div><div><small>Potencia actual</small><strong id="power"></strong></div></div>
 <label>Carretillas <select id="lifts"></select></label>
 <label>Peatones <select id="people"></select></label>
 <label>Luz natural <select id="sun"><option value="0">Baja</option><option value="1">Intermedia</option><option value="2">Alta</option></select></label>
 </section>
 <section>
-<h2>Control por pasillo</h2><p class="hint">Pulsa un código del plano para ajustar su mando.</p>
+<h2>Control por pasillo</h2><p class="hint">Elige un circuito o pulsa «Pulsadores» para situar mandos en el plano.</p>
 <select id="circuit" class="wide" aria-label="Circuito seleccionado"></select>
 <div class="state" id="state"><b id="level"></b><span id="reason"></span></div>
-<label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="manual">Pulsador</option></select></label>
+<label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
 <div id="timer"><label for="hold">Retardo al salir <output id="delay"></output></label><input id="hold" class="range" type="range" min="0" max="30" step="1" value="5"></div>
 <button id="pulse" class="wide" hidden>Pulsar</button>
 <p class="hint" id="rule"></p>
 </section>
-<section><h3>Recorrido peatonal</h3><p class="hint">La línea azul indica el paso de personas. El alumbrado general da servicio a este recorrido. En esta propuesta, C1–C4 permanecen activos durante el turno. La cobertura está pendiente de comprobar.</p></section>
+<section><h3>Recorrido peatonal</h3><p class="hint">La línea azul indica el paso de personas. En la propuesta inicial, C1–C4 permanecen activos durante el turno y aportan luz al recorrido. La cobertura está pendiente de comprobar.</p></section>
 <section><h3>Ficha de zona</h3><div id="zones" class="zones"></div><strong id="zoneName"></strong><p id="zoneMode" class="hint"></p><p id="zoneInfo" class="hint"></p></section>
 </aside>
 </div>
 <section class="economy"><div class="row"><h2>Comparativa económica</h2><span class="sub" id="annualScenario"></span></div>
 <div class="stats"><div><small>Inversión instalada</small><strong id="investment"></strong><small>Equipos, control y montaje</small></div><div><small>Consumo anual</small><strong id="energy"></strong><small id="energyCaption"></small></div><div><small>Coste anual de energía</small><strong id="annual"></strong><small id="annualCaption"></small></div><div><small>Retorno adicional</small><strong id="payback"></strong><small>Frente a LED por turno</small></div></div>
 <div class="details"><div><h3>Coste total a 5 años</h3><div id="comparison"></div><small>Inversión y energía a tarifa constante. Sin IVA, mantenimiento ni financiación.</small></div>
-<div><h3>Hipótesis de consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div><p class="hint">Los importes de los mandos son provisionales. La potencia instantánea responde al tráfico y a los mandos. El cálculo anual usa los perfiles de uso de cada zona del escenario base y se mantiene independiente de la animación.</p></div></div>
+<div><h3>Hipótesis de consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div><p class="hint">La comparativa conserva las hipótesis iniciales. Los pulsadores añadidos en el plano quedan pendientes de presupuestar. La potencia instantánea responde al tráfico y a los mandos. El cálculo anual usa los perfiles de uso de cada zona del escenario base y se mantiene independiente de la animación.</p></div></div>
 <p class="note">Demostración con <span id="lampCount"></span> focos de 100 W a 115 € instalados por unidad, más los mandos. Distribución, tiempos, regulación y costes ilustrativos. Las rutas siguen tramos de las marcas del plano. Los símbolos se han ampliado para facilitar la lectura. Quedan por validar la detección, los niveles de iluminación y la uniformidad.</p></section></main>
 <script>
 const zones = [
@@ -169,7 +206,7 @@ function addCircuit(id,name,zone,start,end,count,width,tag,profile='sensor') {
  const label=svg(button,'text',{'font-family':'Arial, sans-serif','font-size':18,'font-weight':700,'text-anchor':'middle',y:6});
  label.textContent=id;
  const index=circuits.length;
- press(button,()=>choose(index));
+ press(button,()=>editing?assign(id):choose(index));
  option($('circuit'),index,id+' · '+name);
  circuits.push({id,name,zone,start,end,length,axisX,axisY,count,profile,pools,fixtures,button,plate,label,settings:[null,null,null],lastStyle:''});
 }
@@ -207,10 +244,10 @@ function settings(c) {
 
 // Cada recorrido se expresa en coordenadas del plano y segundos de la escena.
 const vehicles=[
- [[0,858,658],[3,858,604],[6,858,604],[12,858,802],[16,958,802],[24,958,517],[27,958,517],[35,958,802],[39,858,802],[45,858,604],[50,858,604],[56,858,802],[60,958,802],[69,958,517],[73,958,517],[82,958,802],[85,858,802],[90,858,658]],
- [[0,1177,517],[4,1282,517],[12,1282,802],[16,1177,802],[24,1177,517],[28,1064,517],[36,1064,802],[40,1177,802],[48,1177,517],[52,1282,517],[60,1282,802],[64,1177,802],[72,1177,517],[76,1064,517],[80,1064,655],[82,1064,655],[86,1064,517],[90,1177,517]],
- [[0,579,965],[4,579,1047],[8,685,1047],[11,685,1113],[15,685,1113],[22,685,913],[25,685,913],[30,685,1047],[34,579,1047],[37,579,1115],[41,579,1115],[48,579,917],[52,579,917],[57,579,1047],[61,685,1047],[65,685,925],[69,685,925],[74,685,1047],[78,579,1047],[81,579,1115],[84,579,1115],[90,579,965]],
- [[0,1100,1047],[7,871,1047],[10,871,1111],[14,871,1111],[19,871,965],[22,871,965],[25,871,1047],[29,777,1047],[34,777,910],[38,777,910],[45,777,1114],[49,777,1114],[52,777,1047],[56,871,1047],[60,871,965],[64,871,965],[69,871,1113],[73,871,1113],[76,871,1047],[83,1100,1047],[90,1100,1047]]
+ [[0,858,658],[3,858,604],[5,858,604],[11,858,802],[22,466,802],[34,460,370],[37,460,370],[49,466,802],[63,958,802],[71,958,517],[74,958,517],[82,958,802],[85,858,802],[90,858,658]],
+ [[0,1177,517],[4,1282,517],[12,1282,802],[16,1177,802],[24,1177,517],[32,888,507],[36,888,371],[41,738,371],[43,738,371],[48,888,371],[52,888,507],[57,1064,517],[65,1064,802],[71,1282,802],[79,1282,517],[82,1177,517],[90,1177,517]],
+ [[0,579,965],[3,579,1047],[15,174,1052],[18,174,1052],[33,685,1047],[36,685,1113],[39,685,1113],[46,685,913],[49,685,913],[54,685,1047],[58,579,1047],[61,579,1115],[65,579,1115],[72,579,917],[76,579,917],[81,579,1047],[85,579,1047],[90,579,965]],
+ [[0,1100,1047],[6,871,1047],[9,871,1111],[14,871,965],[17,871,1047],[20,777,1047],[24,777,910],[30,777,1114],[32,777,1047],[47,1382,1047],[50,1382,949],[54,1530,949],[58,1382,949],[70,1390,401],[84,1382,1047],[90,1100,1047]]
 ];
 function outAndBack(points,offset) {
  const route=points.concat(points.slice(0,-1).reverse());
@@ -333,6 +370,8 @@ function prepareDetections(){
  }
 }
 function lightState(c,tick){
+ const group=owner(c.id);
+ if(group?.points.length)return [group.on?100:0,'Telerruptor T'+group.id+' · '+group.points.map(p=>'S'+p[0]).join(', ')];
  const {mode,hold,on}=settings(c);
  const sun=Number($('sun').value);
  const dim=[100,65,35][sun];
@@ -353,15 +392,16 @@ function draw(){
   const [level,reason]=lightState(c,tick);
   if(level>0) lamps+=c.count;
   watts+=level*c.count;
-  const key=level+'-'+(i===selected);
+  const highlight=editing ? !!currentGroup()?.names.includes(c.id) : i===selected;
+  const key=level+'-'+highlight;
   if(c.lastStyle!==key){
    c.pools.setAttribute('opacity',level/100);
    c.fixtures.setAttribute('fill',level?'#fffbd9':'#67838c');
    c.plate.setAttribute('fill',level?'#ffe295':'#173946');
-   c.plate.setAttribute('stroke',i===selected?'#57ffcf':level?'#ffc748':'#7298a6');
-   c.plate.setAttribute('stroke-width',i===selected?4:1.5);
+   c.plate.setAttribute('stroke',highlight?'#57ffcf':level?'#ffc748':'#7298a6');
+   c.plate.setAttribute('stroke-width',highlight?4:1.5);
    c.label.setAttribute('fill',level?'#4b3413':'#d5e8ed');
-   c.button.setAttribute('aria-pressed',i===selected);
+   c.button.setAttribute('aria-pressed',highlight);
    c.lastStyle=key;
   }
   if(i===selected){
@@ -406,6 +446,15 @@ function choose(index){
   day:'El circuito se apaga cuando la luz natural es alta.',
   manual:'Cada pulsación cambia el estado de este circuito.'
  }[current.mode];
+ const group=owner(c.id);
+ $('control').disabled=!!group?.points.length;
+ if(group?.points.length){
+  $('control').value='linked';
+  $('timer').hidden=true;
+  $('pulse').hidden=false;
+  $('pulse').textContent='Conmutar T'+group.id;
+  $('rule').textContent='Pulsa cualquier S de T'+group.id+' para conmutar '+group.names.join(', ')+'. Edita las asociaciones desde «Pulsadores».';
+ }
  selectedZone=c.zone;
  render();
  draw();
@@ -431,7 +480,7 @@ function render(){
  $('zones').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===selectedZone));
  const ceiling=Math.max(...options.map(o=>o.total));
  $('comparison').innerHTML=options.map((o,i)=>'<div class="bar-row'+(i===selectedScenario?' active':'')+'"><span>'+scenarios[i]+'</span><div class="track"><div class="bar" style="width:'+(100*o.total/ceiling)+'%"></div></div><strong>'+euros(o.total)+'</strong></div>').join('');
- const changed=circuits.some(c=>settings(c).mode!==defaults(c,selectedScenario).mode||settings(c).hold!==5);
+ const changed=activeGroups().length>0||circuits.some(c=>settings(c).mode!==defaults(c,selectedScenario).mode||settings(c).hold!==5);
  $('sceneTitle').textContent=scenarios[selectedScenario]+(changed?' · Ajustado':'');
 }
 scenarios.forEach((s,i)=>{
@@ -450,6 +499,8 @@ zones.forEach((z,i)=>{
 $('circuit').onchange=e=>choose(Number(e.target.value));
 $('control').onchange=e=>{settings(circuits[selected]).mode=e.target.value;choose(selected);};
 $('pulse').onclick=()=>{
+ const group=owner(circuits[selected].id);
+ if(group?.points.length){toggleRelay(group);return;}
  const current=settings(circuits[selected]);
  current.on=!current.on;
  choose(selected);
@@ -505,6 +556,257 @@ function frame(now){
  }
  requestAnimationFrame(frame);
 }
+const savedKey='esens.luminarias.pulsadores.1';
+const sharePrefix='#mandos=';
+const fromLink=location.hash.startsWith(sharePrefix);
+const storageKey=savedKey;
+const historySteps=[];
+let relayGroups=[];
+let editing=false;
+let resumeTraffic=false;
+let relayId=1;
+let moving=0;
+let message=fromLink?'Vista compartida · Copia el enlace para conservar tus cambios.':'';
+function decodeGroups(encoded){
+ const entries=JSON.parse(encoded);
+ if(!Array.isArray(entries)||entries.length>18) throw Error();
+ const used=new Set();
+ const groupIds=new Set();
+ const pointIds=new Set();
+ const validId=n=>Number.isInteger(n)&&n>=1&&n<=9999;
+ return entries.map(([id,names,points])=>{
+  if(!validId(id)||groupIds.has(id)||!Array.isArray(names)||!Array.isArray(points)||!names.length||!points.length)throw Error();
+  groupIds.add(id);
+  for(const name of names){
+   if(!circuits.some(c=>c.id===name)||used.has(name))throw Error();
+   used.add(name);
+  }
+  for(const [number,x,y] of points){
+   if(!validId(number)||pointIds.has(number)||!Number.isInteger(x)||!Number.isInteger(y)||x<42||x>1754||y<186||y>1171)throw Error();
+   pointIds.add(number);
+  }
+  if(pointIds.size>160)throw Error();
+  return {id,names,points,on:true};
+ });
+}
+function activeGroups(){
+ return relayGroups.filter(g=>g.names.length&&g.points.length);
+}
+function packed(){
+ return JSON.stringify(activeGroups().map(g=>[g.id,g.names,g.points]));
+}
+function owner(name){
+ return relayGroups.find(g=>g.names.includes(name));
+}
+function currentGroup(){
+ return relayGroups.find(g=>g.id===relayId);
+}
+function loadRelays(){
+ try{
+  let data;
+  if(fromLink)data=decodeURIComponent(location.hash.slice(sharePrefix.length));
+  else data=localStorage.getItem(storageKey);
+  if(data)relayGroups=decodeGroups(data);
+ }catch{message='No se pudo leer el diseño. Puedes volver a abrir el enlace original.';}
+ relayId=relayGroups[0]?.id||1;
+}
+function persist(){
+ try{
+  if(fromLink)history.replaceState(null,'',sharePrefix+encodeURIComponent(packed()));
+  else localStorage.setItem(storageKey,packed());
+  message=fromLink?'Vista compartida · Copia el enlace para conservar tus cambios.':'Diseño guardado en este navegador.';
+ }catch{message='Usa «Copiar enlace» para conservar el diseño.';}
+}
+function checkpoint(){
+ historySteps.push(JSON.stringify({relayGroups,relayId}));
+ if(historySteps.length>60)historySteps.shift();
+}
+function changed(){
+ moving=0;
+ persist();
+ syncEditor();
+ choose(selected);
+}
+function nextId(numbers){return Math.max(0,...numbers)+1;}
+function newGroup(){
+ const draft=relayGroups.find(g=>!g.points.length);
+ if(!draft&&relayGroups.length>=18)return;
+ relayId=draft?.id||nextId(relayGroups.map(g=>g.id));
+ if(!draft)relayGroups.push({id:relayId,names:[],points:[],on:true});
+ moving=0;
+ syncEditor();
+}
+function assign(name){
+ const target=currentGroup();
+ const assigned=owner(name);
+ if(!target||assigned&&assigned!==target)return;
+ if(target.names.includes(name)&&target.names.length===1&&target.points.length){
+  $('editStatus').textContent='Selecciona otro circuito antes de retirar el último o elimina el grupo.';
+  return;
+ }
+ checkpoint();
+ if(assigned)target.names=target.names.filter(n=>n!==name);
+ else target.names.push(name);
+ changed();
+}
+function addPoint(x,y){
+ const group=currentGroup();
+ if(!group?.names.length){$('editStatus').textContent='Elige primero al menos un circuito.';return;}
+ const all=relayGroups.flatMap(g=>g.points);
+ if(all.some(([n,a,b])=>n!==moving&&Math.hypot(a-x,b-y)<24)){
+  $('editStatus').textContent='Hay otro pulsador muy cerca. Separa un poco las dos marcas.';
+  return;
+ }
+ if(!moving&&all.length>=160)return;
+ checkpoint();
+ if(moving){
+  const point=group.points.find(p=>p[0]===moving);
+  point[1]=x;point[2]=y;
+ }else group.points.push([nextId(all.map(p=>p[0])),x,y]);
+ changed();
+}
+function removePoint(number){
+ checkpoint();
+ const group=currentGroup();
+ group.points=group.points.filter(p=>p[0]!==number);
+ changed();
+}
+function toggleRelay(group){
+ group.on=!group.on;
+ drawPoints();
+ choose(circuits.findIndex(c=>group.names.includes(c.id)));
+}
+function drawPoints(){
+ $('switches').replaceChildren();
+ for(const group of activeGroups()){
+  for(const [n,x,y] of group.points){
+   const el=svg($('switches'),'g',{transform:'translate('+x+' '+y+')',tabindex:'0',role:'button','aria-label':'Pulsador S'+n+' del telerruptor T'+group.id+' · '+group.names.join(', '),'aria-pressed':group.on,style:'cursor:pointer'});
+   svg(el,'title').textContent='S'+n+' · T'+group.id+' · '+group.names.join(', ');
+   svg(el,'circle',{r:20,fill:'#050d2d',stroke:editing&&group.id===relayId?'#56ffcd':'#fff','stroke-width':3});
+   svg(el,'circle',{r:14,fill:group.on?'#af71fa':'#603999',stroke:'#d6c1ff','stroke-width':2});
+   const label=svg(el,'text',{y:5,'text-anchor':'middle',fill:'white','font-size':15,'font-weight':750,'font-family':'Arial, sans-serif'});
+   label.textContent='S'+n;
+   press(el,()=>{
+    if(!editing){toggleRelay(group);return;}
+    relayId=group.id;
+    moving=n;
+    syncEditor();
+   });
+  }
+ }
+ const count=activeGroups().reduce((s,g)=>s+g.points.length,0);
+ $('switchCount').textContent=count?'Pulsadores · '+count:'Pulsadores';
+ $('relaySummary').textContent=count?count+' pulsadores · '+activeGroups().length+' telerruptores':'';
+}
+function syncEditor(){
+ const group=currentGroup();
+ if(!group){newGroup();return;}
+ $('groups').replaceChildren();
+ for(const g of relayGroups)option($('groups'),g.id,'T'+g.id+' · '+(g.names.join(', ')||'Sin circuitos')+' ('+g.points.length+')');
+ $('groups').value=relayId;
+ $('assignment').replaceChildren();
+ for(const c of circuits){
+  const other=owner(c.id);
+  const el=document.createElement('button');
+  el.textContent=c.id;
+  el.setAttribute('aria-pressed',group.names.includes(c.id));
+  el.disabled=!!other&&other!==group;
+  if(el.disabled)el.textContent+=' · T'+other.id;
+  el.title=c.name;
+  el.onclick=()=>assign(c.id);
+  $('assignment').append(el);
+ }
+ $('pointList').replaceChildren();
+ for(const [n] of group.points){
+  const row=document.createElement('div');
+  row.className='row';
+  const name=document.createElement('strong');
+  name.textContent='S'+n+' → T'+group.id;
+  const move=document.createElement('button');
+  move.textContent=moving===n?'Cancelar':'Mover';
+  move.onclick=()=>{moving=moving===n?0:n;syncEditor();};
+  const remove=document.createElement('button');
+  remove.textContent='Quitar';
+  remove.onclick=()=>removePoint(n);
+  row.append(name,move,remove);
+  $('pointList').append(row);
+ }
+ const instruction=moving?'Pulsa en la nueva posición de S'+moving+'.':group.names.length?'Pulsa en el plano para colocar otro pulsador de T'+relayId+'.':'Selecciona los circuitos de T'+relayId+' en el panel o en el plano.';
+ $('placement').textContent=instruction;
+ $('editStatus').textContent=message;
+ $('undo').disabled=!historySteps.length;
+ $('deleteGroup').disabled=!group.points.length&&!group.names.length;
+ $('addGroup').disabled=relayGroups.some(g=>!g.points.length)||relayGroups.length>=18;
+ $('share').disabled=!activeGroups().length;
+ $('shareText').hidden=true;
+ drawPoints();
+ for(const c of circuits)c.lastStyle='';
+ draw();
+}
+function setEditor(enabled){
+ editing=enabled;
+ moving=0;
+ $('editor').hidden=!editing;
+ $('normal').hidden=editing;
+ $('editSwitches').setAttribute('aria-pressed',editing);
+ $('switchCount').hidden=editing;
+ $('finishLabel').hidden=!editing;
+ $('editBar').hidden=!editing;
+ $('screen').classList.toggle('editing',editing);
+ $('traffic').setAttribute('opacity',editing ? .25 : 1);
+ if(editing){
+  if(!currentGroup()&&relayGroups.length)relayId=relayGroups[0].id;
+  resumeTraffic=running;
+  setRunning(false);
+  syncEditor();
+ }else{
+  relayGroups=activeGroups();
+  drawPoints();
+  setRunning(resumeTraffic);
+  choose(selected);
+ }
+}
+$('editSwitches').onclick=()=>setEditor(!editing);
+$('try').onclick=()=>setEditor(false);
+$('groups').onchange=e=>{relayId=Number(e.target.value);moving=0;syncEditor();};
+$('addGroup').onclick=newGroup;
+$('deleteGroup').onclick=()=>{
+ checkpoint();
+ relayGroups=relayGroups.filter(g=>g.id!==relayId);
+ relayId=relayGroups[0]?.id||1;
+ changed();
+};
+$('undo').onclick=()=>{
+ if(!historySteps.length)return;
+ const snapshot=JSON.parse(historySteps.pop());
+ relayGroups=snapshot.relayGroups;
+ relayId=snapshot.relayId;
+ changed();
+};
+$('floor').addEventListener('click',event=>{
+ if(!editing||event.composedPath().some(el=>el===$('switches')||el===$('buttons')))return;
+ const matrix=$('floor').getScreenCTM();
+ if(!matrix)return;
+ const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+ const x=Math.round(point.x),y=Math.round(point.y);
+ if(x>=42&&x<=1754&&y>=186&&y<=1171)addPoint(x,y);
+});
+$('share').onclick=async()=>{
+ const url='https://alejandrofm1993.github.io/esens-luminarias/'+sharePrefix+encodeURIComponent(packed());
+ $('shareText').value=url;
+ $('shareText').hidden=false;
+ try{
+  await navigator.clipboard.writeText(url);
+  $('editStatus').textContent='Enlace copiado. Pégalo en el chat para enviar las ubicaciones.';
+ }catch{
+  $('shareText').select();
+  $('editStatus').textContent='Copia el enlace seleccionado para enviar el diseño.';
+ }
+};
+window.addEventListener('hashchange',()=>location.reload());
+loadRelays();
+drawPoints();
+
 prepareDetections();
 choose(0);
 setRunning(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
