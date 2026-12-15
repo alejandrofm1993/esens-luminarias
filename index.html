@@ -99,12 +99,12 @@ body:has(#screen.presenting){overflow:hidden}
 #dayStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px 12px;font-size:13px}#dayStrip select,#dayStrip button{font-size:12px;padding:6px}#luxSample{display:flex;align-items:center;gap:6px}#dayStrip #seeStudy{margin-left:auto;background:#b4eddf;color:#113e39}
 .presenting #dayStrip,.editing #dayStrip{display:none}
 @media(max-width:600px){.dayCards{grid-template-columns:1fr}}
-</style></head>
+p:empty{display:none}</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <div id="autosave"><span id="saveStatus" role="status"></span><button id="saveNow">Guardar ahora</button><button id="toCloud">Abrir en editor privado</button><span id="versionBox" hidden><select id="saveVersions" aria-label="Historial de versiones"></select> <button id="viewVersion">Ver versión</button> <a href="/">Actual</a></span></div>
 <main>
-<div class="row top"><div><h1>Alumbrado de la nave</h1><p class="hint">Simulación de actividad · Propuesta para Dirección</p></div><div id="scenarios" class="modes" aria-label="Sistema de alumbrado"></div></div>
+<div class="row top"><div><h1>Alumbrado de la nave</h1></div><div id="scenarios" class="modes" aria-label="Sistema de alumbrado"></div></div>
 <div class="layout">
 <section class="screen" id="screen">
 <div class="toolbar"><div class="row"><b id="sceneTitle">Vista de planta</b><small id="livePower"></small></div>
@@ -162,9 +162,9 @@ body:has(#screen.presenting){overflow:hidden}
 <label>Orientación (°)<input id="sensorAngle" type="number" min="0" max="359" step="1" value="0" required></label>
 <label>Alcance aprox. (m)<input id="sensorRange" type="number" min="1" max="40" step="0.5" value="8" required></label>
 <label>Apertura (°)<input id="sensorWidth" type="number" min="5" max="360" step="1" value="90" required></label>
-<p class="hint">0° apunta a la derecha del plano. El sector representa una cobertura ideal, sin obstáculos. El encendido responde al detector en los modos Presencia y Presencia + DALI.</p>
+
 <div class="row"><button id="sensorCancel">Cancelar colocación</button><button id="sensorUndo">Deshacer</button></div>
-<button class="wide" id="sensorAuto">Restaurar detección de ejemplo</button></section>
+<button class="wide" id="sensorAuto">Detección por pasillo</button></section>
 <section><button class="wide primary" id="sensorDone">Probar simulación</button><button class="wide" id="sensorShare">Copiar enlace del diseño</button><input id="sensorURL" readonly hidden aria-label="Enlace del diseño de detectores"><p class="hint" id="sensorStatus" role="status"></p></section></aside>
 <aside id="lampEditor" class="panel" hidden>
 <section>
@@ -175,7 +175,7 @@ body:has(#screen.presenting){overflow:hidden}
 <div class="lampModes"><button id="single">Un foco</button><button id="line">Fila</button><button id="editOne">Editar</button><button id="erase">Eliminar</button></div>
 <button id="batch" class="wide">Seleccionar y asignar</button>
 <div id="batchPanel" hidden>
-<p class="hint">Pulsa cada foco en el plano para incluirlo o quitarlo.</p>
+
 <div class="row"><button id="allPending">Todas sin asignar</button><button id="clearBatch">Limpiar selección</button></div>
 <p><strong id="batchCount"></strong></p>
 <label>Destino<select id="batchTarget"></select></label>
@@ -203,8 +203,8 @@ body:has(#screen.presenting){overflow:hidden}
 </section>
 <section>
 <div class="row"><strong id="lampTotals"></strong><button id="emptyCircuit">Vaciar circuito</button></div>
-<div class="row"><button id="clearPlan">Empezar de cero</button><button id="restorePlan">Recuperar ejemplo</button></div>
-<p class="hint">Los cambios se aplican a los tres escenarios. Los halos indican encendido y regulación. La cobertura real requiere un cálculo fotométrico.</p>
+<div class="row"><button id="clearPlan">Empezar de cero</button><button id="restorePlan">Restaurar distribución inicial</button></div>
+
 <button class="wide primary" id="showLayout">Ver simulación</button>
 <button class="wide" id="lampShare">Copiar enlace del diseño</button>
 <input id="lampURL" aria-label="Enlace del diseño de luminarias" readonly hidden>
@@ -213,20 +213,20 @@ body:has(#screen.presenting){overflow:hidden}
 </aside>
 <aside class="panel" id="editor" hidden>
 <section><div class="row"><h2>Pulsadores</h2><button id="undo">Deshacer</button></div>
-<p class="hint">Cada pulsador de un mismo telerruptor conmuta todo el grupo. La asignación se aplica a los tres escenarios.</p>
+
 <div class="row"><label for="groups">Telerruptor</label><button id="addGroup">+ Nuevo</button></div>
 <select id="groups"></select>
 <label>Circuitos que gobierna</label><div id="assignment"></div>
-<p class="hint" style="margin-top:8px">Selecciona uno o varios circuitos y pulsa en cada ubicación del plano. Puedes ampliar la vista para colocar los puntos.</p>
+
 <div id="pointList"></div>
 <div class="row" style="margin-top:9px"><button id="deleteGroup">Quitar grupo</button><button class="primary" id="try">Probar mandos</button></div></section>
-<section><h3>Compartir diseño</h3><p class="hint">El enlace incluye las luminarias, sus circuitos y los pulsadores. La web general conserva su configuración inicial.</p>
+<section><h3>Compartir diseño</h3>
 <button class="wide" id="share">Copiar enlace del diseño</button><input id="shareText" aria-label="Enlace del diseño" readonly hidden><p role="status" id="editStatus"></p></section>
 </aside>
 <aside id="pathEditor" class="panel" hidden><section>
 <h2>Recorridos de planta</h2>
 <label class="row"><input type="checkbox" id="customOnly"> Solo mis recorridos</label>
-<p class="hint">Cada ruta activa añade una persona o una carretilla. El ciclo completo dura 90 s.</p>
+
 <div id="pathList"></div><button id="pathNew" class="wide" hidden>Nuevo recorrido</button>
 </section><section>
 <h2 id="pathTitle">Nuevo recorrido</h2>
@@ -239,7 +239,7 @@ body:has(#screen.presenting){overflow:hidden}
 <button class="wide" id="pathCancel">Volver a la simulación</button>
 </section></aside>
 <aside class="panel" id="normal"><section id="userCircuits"><button class="wide" id="pathOpen">Añadir recorridos</button><h2>Mis circuitos</h2>
-<p id="emptyHelp" class="hint">Coloca los focos y después selecciona los que compartirán circuito.</p><button id="placeFirst" class="wide">Colocar luminarias</button><p class="hint" id="pendingInfo"></p>
+<button id="placeFirst" class="wide">Colocar luminarias</button><p class="hint" id="pendingInfo"></p>
 <button id="aisleNew" class="primary wide">Crear pasillo o circuito</button>
 <button id="oldPlan" class="wide" hidden>Crear un plano en blanco</button>
 <div id="aisleForm" hidden><label>Nombre<input id="aisleName" maxlength="36" placeholder="Nombre del pasillo"></label><label>Zona para el cálculo anual<select id="aisleZone"></select></label></div>
@@ -248,21 +248,21 @@ body:has(#screen.presenting){overflow:hidden}
 <button class="wide" id="wallAdd">Interruptor</button><button class="wide" id="wallRemove" hidden>Quitar interruptor</button><button id="toDetector" class="wide" hidden>Cambiar a detector</button><button id="eOpen" class="wide">Cálculo eléctrico · AUTO</button><div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
 <button id="aisleShare" class="wide">Copiar enlace del diseño</button><input id="aisleURL" readonly hidden><p id="aisleMsg" role="status" class="hint"></p></section>
 <section><h2>Actividad en planta</h2><div class="readouts"><div><small>Focos activos</small><strong id="active"></strong></div><div><small>Potencia actual</small><strong id="power"></strong></div></div>
-<label>Carretillas de ejemplo <select id="lifts"></select></label>
-<label>Peatones de ejemplo <select id="people"></select></label>
+<label>Carretillas predefinidas <select id="lifts"></select></label>
+<label>Peatones predefinidos <select id="people"></select></label>
 <label>Luz natural <select id="sun"><option value="0">Baja</option><option value="1">Intermedia</option><option value="2">Alta</option></select></label>
 </section>
 <section>
-<h2>Control por pasillo</h2><p class="hint">Elige un circuito o pulsa «Pulsadores» para situar mandos en el plano.</p>
+<h2>Control por pasillo</h2>
 <select id="circuit" class="wide" aria-label="Circuito seleccionado"></select>
 <div class="state" id="state"><b id="level"></b><span id="reason"></span></div>
 <label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="wall">Interruptor</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
 <div id="timer"><label for="hold">Retardo al salir (0–60 s) <output id="delay"></output></label><input id="hold" class="range" type="range" min="0" max="60" step="1" value="5"></div>
 <button id="pulse" class="wide" hidden>Pulsar</button>
-<p class="hint" id="rule"></p>
+
 </section>
-<section><h3>Recorrido peatonal</h3><p id="walkNote" class="hint">La línea azul indica el paso de personas. En la propuesta inicial, C1–C4 permanecen activos durante el turno y aportan luz al recorrido. La cobertura está pendiente de comprobar.</p></section>
-<section><h3>Ficha de zona</h3><div id="zones" class="zones"></div><strong id="zoneName"></strong><p id="zoneMode" class="hint"></p><p id="zoneInfo" class="hint"></p></section>
+
+<section><h3>Ficha de zona</h3><div id="zones" class="zones"></div><strong id="zoneName"></strong><p id="zoneInfo" class="hint"></p></section>
 </aside>
 </div>
 <section id="dayStudy" class="economy">
@@ -274,7 +274,7 @@ body:has(#screen.presenting){overflow:hidden}
 </div>
 <div class="stats"><div><small>Sobrecoste DALI</small><strong id="premiumTotal"></strong></div><div><small>Ahorro anual</small><strong id="annualDelta"></strong></div><div><small>Retorno simple</small><strong id="yearsDelta"></strong></div><div><small>Ahorro neto a 10 años</small><strong id="netDelta"></strong></div></div>
 <p class="hint" id="daySource"></p>
-<details open><summary>Hipótesis editables · valores iniciales ilustrativos</summary>
+<details open><summary>Parámetros de cálculo</summary>
 <div class="dayFields">
 <label>Consigna (lux)<input id="goalLux" value="300" min="1" max="5000"></label>
 <label>Luz parcial media (lux)<input id="midLux" value="150" min="0" max="10000"></label>
@@ -285,16 +285,16 @@ body:has(#screen.presenting){overflow:hidden}
 <label>Control DALI por circuito (€)<input id="daliExtra" value="120" min="0" max="100000"></label>
 <label>Bus y puesta en marcha DALI (€)<input id="busExtra" value="0" min="0" max="1000000"></label>
 </div><p class="hint" id="dayMix"></p></details>
-<details open><summary>Resultado por circuito con detección</summary>
+<details open><summary>Resultados por circuito</summary>
 <div class="dayScroll"><table><thead><tr><th>Circuito</th><th>Focos</th><th>Retardo</th><th>Demanda en 90 s</th><th>Directo kWh/año</th><th>DALI kWh/año</th><th>Ahorro €/año</th></tr></thead><tbody id="dayRows"></tbody></table></div></details>
-<p class="hint">La luz del plano sirve para la prueba instantánea. El cálculo anual usa los porcentajes de turno indicados. Se extrapolan las rutas activas del ciclo de 90 s con la misma ocupación en cada franja de luz. Incluye la detección automática por trazado y los detectores colocados. Se excluyen mandos manuales, focos sin asignar y circuitos sin presencia. Para el año se consideran todos los PIAs conectados.</p>
-<p class="hint">Se supone que al 100 % los LED aportan la consigna y que su potencia varía linealmente. Pendiente de validar con mediciones de lux y curvas de los drivers. Inversión limitada a focos y controles indicados. Energía a tarifa constante, sin ajuste por autoconsumo, espera ni mantenimiento.</p>
+
+
 </section>
-<section class="economy"><div class="row"><h2>Estimación general por zonas · planta completa</h2><span class="sub" id="annualScenario"></span></div>
+<section class="economy"><div class="row"><h2>Estimación anual por zonas</h2><span class="sub" id="annualScenario"></span></div>
 <div class="stats"><div><small>Inversión instalada</small><strong id="investment"></strong><small>Equipos, control y montaje</small></div><div><small>Consumo anual</small><strong id="energy"></strong><small id="energyCaption"></small></div><div><small>Coste anual de energía</small><strong id="annual"></strong><small id="annualCaption"></small></div><div><small>Retorno adicional</small><strong id="payback"></strong><small>Frente a LED por turno</small></div></div>
-<div class="details"><div><h3>Coste total a 5 años</h3><div id="comparison"></div><small>Inversión y energía a tarifa constante. Sin IVA, mantenimiento ni financiación.</small></div>
-<div><h3>Hipótesis de consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div><p class="hint">La comparativa utiliza las unidades, potencias y precios del plano. El coste fijo de los mandos se estima por zona con luminarias. Los pulsadores añadidos en el plano quedan pendientes de presupuestar. La potencia instantánea responde al tráfico y a los mandos. El cálculo anual usa los perfiles de uso de cada zona del escenario base y se mantiene independiente de la animación.</p></div></div>
-<p class="note">Demostración con <span id="lampCount"></span> focos y <span id="ratedPower"></span> de potencia instalada. El ejemplo parte de 100 W y 115 € por foco instalado. Distribución, tiempos, regulación y costes ilustrativos. Los trazados de ejemplo se pueden desactivar en el editor de recorridos. Los símbolos se han ampliado para facilitar la lectura. Quedan por validar la detección, los niveles de iluminación y la uniformidad.</p></section></main>
+<div class="details"><div><h3>Coste total a 5 años</h3><div id="comparison"></div><small>Tarifa constante · Sin IVA, mantenimiento ni financiación</small></div>
+<div><h3>Consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div></div></div>
+<div class="note"><span id="lampCount"></span> luminarias · <span id="ratedPower"></span> instalados</div></section></main>
 <dialog id="electric">
 <div class="row"><h2>Cálculo eléctrico</h2><button id="eClose">Cerrar</button></div>
 <p id="eTitle"></p>
@@ -307,30 +307,30 @@ body:has(#screen.presenting){overflow:hidden}
 <label>Iz corregida (A) · opcional<input id="eIz" type="number" min="0.01" max="1000" step="any" placeholder="Pendiente"></label>
 <label>Máx. LED por PIA según fabricante<input id="eMax" type="number" min="1" max="500" placeholder="Pendiente"></label>
 </div>
-<p class="hint">230 V monofásico · PIA 10 A · límite interno 80 % (8 A) · caída total objetivo &lt; 3 %. Usa la intensidad de entrada a plena carga del modelo más exigente del pasillo.</p>
-<div id="eResult" aria-live="polite"></div>
+
+<small>230 V · PIA 10 A · Máx. 8 A · ΔV &lt; 3 %</small><div id="eResult" aria-live="polite"></div>
 <button id="eAuto" type="submit" class="primary wide">AUTO · Generar circuitos</button>
 <button type="button" class="wide" id="eReset">Quitar reparto automático</button>
 </form>
 <p id="eNote" role="status"></p>
-<details><summary>Hipótesis y comprobaciones pendientes</summary>
-<p>Se reparte cada pasillo desde su primer extremo, con el mínimo de líneas iguales en sección y cargas equilibradas. Se supone toda la carga al final del recorrido más largo de cada salida. La caída previa incluye los tramos comunes.</p>
-<p>ΔV ≈ 2 × longitud × intensidad × 0,0225 / sección. Resistencia de cobre estimada en caliente, sin reactancia. Referencia general de alumbrado según ITC-BT-19. Confirma el origen de la instalación y la caída disponible.</p>
-<p>Predimensionado. Verifica intensidad admisible con agrupamiento y temperatura, curva y arranque de drivers, cortocircuito, poder de corte, desconexión y diferenciales. Abrir un PIA simula el corte hasta reconectarlo, editar la distribución o recargar. Los costes anuales mantienen el perfil de uso del pasillo. El presupuesto excluye estas protecciones y el cableado.</p></details>
+<details><summary>Datos de cálculo</summary>
+
+<p>ΔV ≈ 2 × L × I × 0,0225 / S · Carga al final de línea</p>
+<p>Predimensionado · Sección y protecciones pendientes de validación</p></details>
 </dialog>
 <script>
 const zones = [
  {id:'Z1', name:'Pasillos entre estanterías', x:59, y:50,
- modes:['Todo el bloque se enciende durante el turno.','Detección en cada pasillo y cabecera iluminada durante el turno.','Detección por pasillo con regulación DALI según aporte de luz natural.'],
+
  factors:[1,.52,.45], costs:[290,1250,2200]},
  {id:'Z2', name:'Almacén inferior y vía principal', x:46, y:87,
- modes:['Iluminación conjunta durante el turno.','Detección por tramo y alumbrado continuo en la vía principal.','Detección por tramo y regulación de la vía principal según luz natural.'],
+
  factors:[1,1,.62], costs:[250,250,1200]},
  {id:'Z3', name:'Lateral derecho y cruces', x:80, y:61,
- modes:['Iluminación conjunta durante el turno.','Encendido durante el turno en cruces y accesos.','Encendido durante el turno en cruces y accesos.'],
+
  factors:[1,1,1], costs:[240,240,240]},
  {id:'Z4', name:'Acceso lateral de fabricación', x:23, y:43,
- modes:['Encendido durante el turno con mando por pulsador.','Crepuscular directo durante el turno si la luz natural baja del umbral.','Regulación DALI durante el turno según luz natural.'],
+
  factors:[1,.76,.62], costs:[170,390,970]}
 ];
 const scenarios = ['LED por turno','LED por zonas','LED con DALI'];
@@ -447,7 +447,7 @@ function showPending(){
   if(kind===0)svg(dot,'circle',{r:8});
   else svg(dot,'rect',{x:-10,y:-5,width:20,height:10,rx:kind===1?1:5});
  }
- $('pendingInfo').textContent=pending.count?pending.count+' en naranja sin asignar · Incluidas en inversión y pendientes de cálculo de consumo.':'';
+ $('pendingInfo').textContent=pending.count?pending.count+' sin asignar · Solo inversión':'';
 }
 function selectBatch(){
  const destination=$('batchTarget');
@@ -470,15 +470,15 @@ function updateBatch(){
  const relay=c&&owner(c.id);
  const sensors=c&&detectors[c.id]?.length;
  if($('batchControl').value==='wall'&&value!=='pending'){
-  $('batchHint').textContent='Un interruptor de dos posiciones controlará todas las luminarias del circuito en los tres escenarios.';
+  $('batchHint').textContent='Interruptor común a los tres escenarios';
   return;
  }
  if(relay?.points.length&&$('batchControl').value==='sensor'){
   $('batchHint').textContent='Todo '+c.id+' pasará a detección y se desvinculará de T'+relay.id+'.';
   return;
  }
- $('batchHint').textContent=relay?.points.length?'Todo el circuito comparte T'+relay.id+' y sus pulsadores.':
- sensors?'Todo el circuito comparte sus '+sensors+' detectores.':'El mando controla todo el circuito. Para un mando independiente crea otro circuito.';
+ $('batchHint').textContent=relay?.points.length?'Telerruptor T'+relay.id:
+ sensors?sensors+' detectores':'';
 }
 function createFromSelection(){
  const name=$('batchName').value.trim();
@@ -733,11 +733,11 @@ function syncLamps(){
  $('moveLamp').textContent=relocating?'Cancelar traslado':'Mover';
  $('lampURL').hidden=true;
  $('lampStatus').textContent=message;
- $('actionHint').textContent=lampMode==='edit'?'Puedes cambiar de circuito desde el desplegable y pulsar «Aplicar cambios».':'Los valores se aplican a los próximos focos que coloques.';
+ $('actionHint').textContent='';
  let instruction='Pulsa sobre el plano para añadir focos a '+target.id+'.';
  if(lampMode==='line')instruction=firstPoint?'Marca el final de la fila. Esc cancela el primer punto.':'Marca el primer y el último foco de la fila de '+target.id+'.';
  if(lampMode==='edit')instruction=picked?'Foco seleccionado en '+lampGroups()[picked.circuit].id+'. Ajusta sus datos o pulsa «Mover».':'Selecciona una luminaria en el plano para modificarla.';
- if(lampMode==='erase'){instruction='Pulsa el centro de cada luminaria que quieras eliminar.';$('actionHint').textContent='Puedes quitar focos de cualquier circuito. Deshacer recupera el último borrado.';}
+ if(lampMode==='erase'){instruction='Pulsa el centro de cada luminaria que quieras eliminar.';}
  if(relocating)instruction='Pulsa en el nuevo emplazamiento del foco.';
  if(batch){
   instruction='Selecciona los focos en el plano y elige su destino.';
@@ -857,7 +857,7 @@ function placeLamp(x,y){
   points=Array.from({length:count},(_,i)=>[Math.round(x0+(x1-x0)*i/(count-1)),Math.round(y0+(y1-y0)*i/(count-1))]);
  }
  if(layout.reduce((n,rows)=>n+rows.length,0)+points.length>500){
-  $('actionHint').textContent='El límite de la maqueta es de 500 luminarias.';
+  $('actionHint').textContent='Máximo 500 luminarias.';
   return;
  }
  for(const [a,b] of points){
@@ -952,7 +952,6 @@ function settings(c) {
  return c.settings[selectedScenario];
 }
 
-// Cada recorrido se expresa en coordenadas del plano y segundos de la escena.
 const vehicles=[
  [[0,858,658],[3,858,604],[5,858,604],[11,858,802],[22,466,802],[34,460,370],[37,460,370],[49,466,802],[63,958,802],[71,958,517],[74,958,517],[82,958,802],[85,858,802],[90,858,658]],
  [[0,1177,517],[4,1282,517],[12,1282,802],[16,1177,802],[24,1177,517],[32,888,507],[36,888,435],[48,888,435],[52,888,507],[57,1064,517],[65,1064,802],[71,1282,802],[79,1282,517],[82,1177,517],[90,1177,517]],
@@ -999,7 +998,7 @@ function poseAt(actor,time) {
  const blend=v=>v*v*(3-2*v);
  const span=actor.vehicle ? .78 : .28;
  let x=a[1]+dx*f,y=a[2]+dy*f;
- // Redondear el vértice entre dos segmentos consecutivos.
+
  const pivot=t-a[0]<span ? i-1 : i;
  if(pivot>0 && pivot<keys.length-1){
   const before=keys[pivot-1],corner=keys[pivot],after=keys[pivot+1];
@@ -1132,8 +1131,8 @@ function previewPath(){
  tracePath($('pathDraft'),draftPoints,$('pathKind').value==='truck',loop,true);
  $('pathUndo').disabled=$('pathClear').disabled=!draftPoints.length;
  $('pathSave').disabled=draftPoints.length<(loop?3:2)||(paths.length>=30&&pathIndex<0);
- $('pathHelp').textContent=paths.length>=30&&pathIndex<0?'Máximo 30 recorridos.':draftPoints.length+' / 80 puntos · Mínimo '+(loop?3:2)+'. '+(loop?'El último se une al primero.':'Regresa por el mismo camino.');
- $('placement').textContent=draftPoints.length?'Marca cada giro y el final. Pulsa «Guardar y simular» para probarlo.':'Pulsa en el plano para marcar el inicio del recorrido.';
+ $('pathHelp').textContent=paths.length>=30&&pathIndex<0?'Máximo 30 recorridos.':draftPoints.length+' / 80 puntos · Mínimo '+(loop?3:2);
+ $('placement').textContent=draftPoints.length?'Marca el siguiente punto.':'Marca el inicio del recorrido.';
 }
 function beginPath(index){
  const path=paths[index];
@@ -1188,11 +1187,11 @@ function inside(c,x,y){
  const dx=x-c.start[0],dy=y-c.start[1];
  const along=(dx*c.axisX+dy*c.axisY)/c.length;
  const side=Math.abs(dx*c.axisY-dy*c.axisX)/c.length;
- // El paso transversal frente a las estanterías queda fuera del área de detección.
+
  const margin=c.profile==='sensor' ? 7 : 12;
  return along>=-margin&&along<=c.length+margin&&side<=23;
 }
-// Se guarda la última detección de cada circuito para poder avanzar y retroceder.
+
 function prepareDetections(){
  activeActors=actors.filter(a=>a.custom||(!customOnly&&a.index<Number($(a.vehicle?'lifts':'people').value)));
  for(const a of actors) a.group.setAttribute('display',activeActors.includes(a)?'inline':'none');
@@ -1249,9 +1248,9 @@ function dayRender(){
  const initial=sum('directCap'),upgrade=sum('daliCap')+(rows.length?dayValues[7]:0);
  const gap=upgrade-initial;
  const saving=(direct-dali)*tariff;
- $('scopeDay').textContent=rows.length?rows.length+' circuitos con detección · '+sum('count')+' luminarias · '+number.format(sum('watts'))+' W · '+scenarios[selectedScenario]:'Sin circuitos con presencia activa. Selecciona «LED por zonas» o configura un circuito con detector.';
- $('daySource').textContent='Estimación con '+number.format(validInput('hours',3000))+' h/año y '+tariff.toLocaleString('es-ES')+' €/kWh. Puedes ajustar ambos valores en Hipótesis de consumo anual.';
- $('dayMix').textContent=(100-mid-full)+' % del turno sin luz natural. Con '+partial+' lux y demanda, el LED directo trabaja al 100 % y DALI al '+decimal.format(100*daylightLevel(true,partial,goal))+' %. Con luz suficiente ambos se apagan.';
+ $('scopeDay').textContent=rows.length?rows.length+' circuitos con detección · '+sum('count')+' luminarias · '+number.format(sum('watts'))+' W · '+scenarios[selectedScenario]:'Sin circuitos con presencia activa';
+ $('daySource').textContent='Estimación · Ciclo de 90 s · Regulación lineal · '+number.format(validInput('hours',3000))+' h/año · '+tariff.toLocaleString('es-ES')+' €/kWh';
+ $('dayMix').textContent='Sin luz natural '+decimal.format(100-mid-full)+' % · A '+partial+' lx con presencia · Directo 100 % · DALI '+decimal.format(100*daylightLevel(true,partial,goal))+' %';
  for(const [key,energy,cap] of [['direct',direct,initial],['dali',dali,upgrade]]){
   $(key+'Kwh').textContent=decimal.format(energy)+' kWh/año';
   $(key+'Cost').textContent=euros(energy*tariff)+'/año · Inversión '+euros(cap);
@@ -1396,14 +1395,8 @@ function choose(index){
  $('delay').textContent=current.hold+' s';
  $('pulse').hidden=current.mode!=='manual';
  $('pulse').textContent=current.on?'Pulsar para apagar':'Pulsar para encender';
- $('rule').textContent={
-  sensor:'El paso activa solo este circuito. Una nueva detección reinicia el retardo.',
-  dali:'La presencia activa el circuito y la luz natural determina la potencia.',
-  fixed:'El circuito permanece al 100 % durante el turno.',
-  regulate:'La luz natural ajusta la potencia al 100 %, 65 % o 35 %.',
-  day:'El circuito se apaga cuando la luz natural es alta.',
-  manual:'Cada pulsación cambia el estado de este circuito.'
- }[current.mode];
+
+
  const group=owner(c.id);
  $('control').disabled=!!group?.points.length;
  if(group?.points.length){
@@ -1411,14 +1404,14 @@ function choose(index){
   $('timer').hidden=true;
   $('pulse').hidden=false;
   $('pulse').textContent='Conmutar T'+group.id;
-  $('rule').textContent='Pulsa cualquier S de T'+group.id+' para conmutar '+group.names.join(', ')+'. Edita las asociaciones desde «Pulsadores».';
+
  }
  if(activeWall(c)){
   $('control').value='wall';
   $('timer').hidden=true;
   $('pulse').hidden=false;
   $('pulse').textContent=c.wall[2]?'I · Apagar':'0 · Encender';
-  $('rule').textContent='Mando directo en los tres escenarios. Pulsa el interruptor del plano. Al quitarlo se recupera el modo anterior.';
+
   $('hubSummary').textContent+=' · Interruptor '+(c.wall[2]?'I':'0');
  }
  selectedZone=c.zone;
@@ -1441,7 +1434,7 @@ function render(){
  $('annualScenario').textContent='Perfil anual · '+scenarios[selectedScenario];
  const z=zones[selectedZone];
  $('zoneName').textContent=z.name;
- $('zoneMode').textContent='Referencia anual · '+z.modes[selectedScenario];
+
  $('zoneInfo').textContent=z.lamps+' focos · '+number.format(z.watts)+' W · '+number.format(z.factors[selectedScenario]*100)+' % de uso · '+number.format(z.watts/1000*hours*z.factors[selectedScenario])+' kWh/año';
  $('scenarios').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===selectedScenario));
  $('zones').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===selectedZone));
@@ -1528,7 +1521,7 @@ $('present').onclick=async()=>{
  revealExit();
  if(!document.fullscreenElement){
   try{await $('screen').requestFullscreen();}
-  catch{/* La vista fija cubre la ventana cuando el navegador limita la pantalla completa. */}
+  catch{}
  }
 };
 $('leaveShow').onclick=leaveShow;
@@ -1637,7 +1630,7 @@ function sensorUI(){
   $('sensorAngle').value=s[2];$('sensorRange').value=s[3];$('sensorWidth').value=s[4];
  }
  $('sensorAngle').disabled=!s||detectorAction==='new';
- $('sensorInfo').textContent=!(id in detectors)?'Detección de ejemplo por pasillo.':list.length+' detectores personalizados. Basta que uno detecte presencia.';
+ $('sensorInfo').textContent=!(id in detectors)?'Detección por pasillo':list.length+' detectores';
  $('placement').textContent=detectorAction==='new'?(detectorStart?'Pulsa hacia donde debe mirar el detector.':'Pulsa el punto del plano donde instalarías el detector.'):detectorAction==='move'?'Pulsa la nueva ubicación.':detectorAction==='aim'?'Pulsa el punto hacia el que debe mirar.':'Selecciona un detector o pulsa «Añadir detector».';
  drawSensors();
 }
@@ -2140,10 +2133,10 @@ async function shareDesign(field,status){
  $(field).hidden=false;
  try{
   await navigator.clipboard.writeText(link);
-  $(status).textContent='Enlace copiado. Pégalo en el chat para enviar la distribución y los mandos.';
+  $(status).textContent='Enlace copiado.';
  }catch{
   $(field).select();
-  $(status).textContent='Copia el enlace seleccionado para enviar el diseño.';
+  $(status).textContent='Copia el enlace seleccionado.';
  }
 }
 $('share').onclick=()=>shareDesign('shareText','editStatus');
@@ -2187,11 +2180,11 @@ function syncAisleControls(){
  $('circuitHub').hidden=empty;
  $('oldPlan').hidden=aisleDefs!==null;
  $('aisleNew').hidden=aisleDefs===null;
- $('emptyHelp').hidden=!empty;
+
  $('circuitHub').querySelectorAll('button').forEach(b=>b.disabled=empty);
  $('zones').querySelectorAll('button').forEach((b,i)=>b.disabled=!circuits.some(c=>c.zone===i));
  $('normal').querySelectorAll('section').forEach(section=>{section.hidden=empty&&section.id!=='userCircuits';});
- if(aisleDefs!==null)$('walkNote').textContent='El recorrido peatonal utiliza el alumbrado general de las zonas que definas.';
+
 }
 function openAisleForm(){
  stopWallPlacement();
