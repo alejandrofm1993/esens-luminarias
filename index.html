@@ -66,9 +66,10 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 #electric .eList .row{padding:9px;background:#e6f5f2;margin:4px 0;border-radius:6px}
 #electric .wide,#eOpen{margin-top:8px}
 #electric summary{cursor:pointer}
-</style></head>
+#autosave{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px;background:#e2f4ee;color:#134842;font-size:13px}#autosave button,#autosave select{font-size:12px;padding:6px;border-radius:6px}#toCloud{background:#115956;color:white}@media print{#autosave{display:none}}</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
+<div id="autosave"><span id="saveStatus" role="status"></span><button id="saveNow">Guardar ahora</button><button id="toCloud">Abrir en editor privado</button><span id="versionBox" hidden><select id="saveVersions" aria-label="Historial de versiones"></select> <button id="viewVersion">Ver versión</button> <a href="/">Actual</a></span></div>
 <main>
 <div class="row top"><div><h1>Alumbrado de la nave</h1><p class="hint">Simulación de actividad · Propuesta para Dirección</p></div><div id="scenarios" class="modes" aria-label="Sistema de alumbrado"></div></div>
 <div class="layout">
@@ -1271,7 +1272,8 @@ function packed(){
  const modes=circuits.flatMap(c=>c.settings.flatMap((setting,i)=>
   setting&&setting.mode!==defaults(c,i).mode?[[c.id,i,setting.mode]]:[]));
  const electrical=circuits.filter(c=>c.electrical).map(c=>[c.id,c.electrical]);
- if(!modes.length&&!electrical.length&&aisleDefs===null&&!changes.length&&!Object.keys(detectors).length)return JSON.stringify(groups);
+ const inputs=['hours','tariff','sun','people','lifts'].map(id=>$(id).value);
+ const holds=circuits.flatMap(c=>c.settings.flatMap((setting,i)=>setting&&setting.hold!==5?[[c.id,i,setting.hold]]:[]));
  const models=[];
  const rows=changes.map(([id,lamps])=>[id,lamps.map(([x,y,w,price,kind,model])=>{
   const key=JSON.stringify([w,price,kind,model]);
@@ -1279,7 +1281,7 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,groups,detectors,electrical,modes,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,groups,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
@@ -1293,6 +1295,25 @@ function unpack(data){
    const c=circuits.find(item=>item.id===id);
    if(c&&[0,1,2].includes(i)&&['sensor','manual','fixed','regulate','day','dali'].includes(mode)){
     c.settings[i]={...defaults(c,i),mode};
+   }
+  }
+ }
+ if([0,1,2].includes(parsed.selectedScenario))selectedScenario=parsed.selectedScenario;
+ if(Array.isArray(parsed.inputs)){
+  ['hours','tariff','sun','people','lifts'].forEach((id,i)=>{
+   const el=$(id),previous=el.value;
+   el.value=parsed.inputs[i];
+   if(el.value===''||!el.validity.valid)el.value=previous;
+  });
+ }
+ if(Array.isArray(parsed.holds)){
+  for(const entry of parsed.holds){
+   if(!Array.isArray(entry))continue;
+   const [id,i,hold]=entry;
+   const c=circuits.find(item=>item.id===id);
+   if(c&&[0,1,2].includes(i)&&Number.isInteger(hold)&&hold>=0&&hold<=30){
+    c.settings[i]??=defaults(c,i);
+    c.settings[i].hold=hold;
    }
   }
  }
@@ -1330,21 +1351,118 @@ function loadRelays(){
  try{
   let data;
   if(fromLink)data=readHash(location.hash);
-  else data=localStorage.getItem(storageKey);
+  else data=cloudState?cloudState.data:localStorage.getItem(storageKey);
   if(data && (fromLink || data.trim()!=='[]')){
    const design=unpack(data);
    relayGroups=design.groups;
    setLayout(design.layout);detectors=design.detectors||{};
   }else installAisles([]);
- }catch{installAisles([]);message='No se pudo leer el diseño. Puedes volver a abrir el enlace original.';}
+ }catch{invalidDesign=true;installAisles([]);message='No se pudo leer el diseño. Puedes volver a abrir el enlace original.';}
  relayId=relayGroups[0]?.id||1;
 }
+const cloudState=null;
+let revision=cloudState?.head||0;
+let preview=Boolean(cloudState&&(fromLink||cloudState.preview));
+let invalidDesign=false;
+let writing=false;
+let conflict=false;
+let timerSave;
+let queued=null;
+let lastSaved=cloudState?.data;
+const stamp=ms=>new Date(ms).toLocaleString('es-ES');
+function statusSave(text){
+ message=text;
+ $('saveStatus').textContent=text;
+}
 function persist(){
+ if(invalidDesign){statusSave('Error de lectura · Guardado bloqueado para proteger el original');return;}
+ const data=packed();
+ if(cloudState){
+  if(preview){statusSave('Vista previa · Pulsa «Guardar como versión actual» para importar');return;}
+  queued=data;
+  statusSave('Cambios pendientes de sincronización');
+  clearTimeout(timerSave);
+  timerSave=setTimeout(flushCloud,450);
+  return;
+ }
  try{
-  if(fromLink)history.replaceState(null,'',designHash());
-  else localStorage.setItem(storageKey,packed());
-  message=fromLink?'Vista compartida · Copia el enlace para conservar tus cambios.':'Diseño guardado en este navegador.';
- }catch{message='Usa «Copiar enlace» para conservar el diseño.';}
+  if(fromLink){
+   history.replaceState(null,'',designHash());
+   statusSave('Copia de presentación · Copia el enlace para conservar cambios');
+  }else{
+   localStorage.setItem(storageKey,data);
+   const now=Date.now();
+   localStorage.setItem(storageKey+'.date',String(now));
+   statusSave('Guardado en este navegador · '+stamp(now));
+  }
+ }catch{statusSave('No se pudo guardar · Copia el enlace del diseño');}
+}
+async function flushCloud(){
+ if(writing||queued===null||conflict)return;
+ const data=queued;
+ queued=null;writing=true;
+ try{
+  const response=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,data}),keepalive:data.length<30000});
+  if(response.status===409){
+   conflict=true;
+   statusSave('Otra sesión guardó cambios. Copia tu enlace antes de recargar.');
+   return;
+  }
+  if(!response.ok)throw Error();
+  const saved=await response.json();
+  if(saved.id!==revision+1)throw Error();
+  revision=saved.id;
+  lastSaved=data;
+  statusSave('Guardado en la nube · '+stamp(saved.time));
+  addVersion(saved);
+  if(location.hash||location.search)history.replaceState(null,'','/');
+ }catch{
+  queued=queued??data;
+  statusSave('Sin sincronizar · Reintentando en 8 s');
+  clearTimeout(timerSave);timerSave=setTimeout(flushCloud,8000);
+  return;
+ }finally{writing=false;}
+ if(queued!==null)flushCloud();
+}
+function addVersion(row){
+ option($('saveVersions'),row.id,'v'+row.id+' · '+stamp(row.time));
+ $('saveVersions').value=row.id;
+}
+function initSave(){
+ $('saveNow').onclick=()=>{
+  if(preview){
+   if(!confirm('¿Guardar este diseño como versión actual? La anterior se conserva en el historial.'))return;
+   preview=false;$('saveNow').textContent='Guardar ahora';
+  }
+  persist();
+  if(cloudState)flushCloud();
+ };
+ $('toCloud').hidden=!!cloudState;
+ $('toCloud').onclick=()=>window.open('https://esens-luminarias.navy-fig-7189.chatgpt.site/'+designHash(),'_blank','noopener');
+ $('versionBox').hidden=!cloudState;
+ if(cloudState){
+  cloudState.versions.forEach(addVersion);
+  $('saveVersions').value=cloudState.id;
+  $('viewVersion').onclick=()=>{
+   if($('saveVersions').value)location.href='/?rev='+$('saveVersions').value;
+  };
+  if(preview)$('saveNow').textContent='Guardar como versión actual';
+  statusSave(preview?'Vista previa · Guardado automático en pausa':revision?'Último guardado en la nube · '+stamp(cloudState.time):'Autoguardado en la nube activo');
+  window.addEventListener('beforeunload',event=>{
+   if(queued!==null||writing||conflict){event.preventDefault();event.returnValue='';}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushCloud();});
+ }else{
+  let date;
+  try{date=localStorage.getItem(storageKey+'.date');}catch{}
+  statusSave(fromLink?'Presentación · Cambios solo en el enlace':date?'Guardado en este navegador · '+stamp(+date):'Autoguardado local activo');
+ }
+ if(invalidDesign)statusSave('Error de lectura · Guardado bloqueado');
+ for(const id of ['hours','tariff','hold','sun','people','lifts','scenarios']){
+  $(id).addEventListener(id==='scenarios'?'click':'input',()=>{
+   if($('hours').validity.valid&&$('tariff').validity.valid)persist();
+  });
+ }
 }
 function checkpoint(){
  historySteps.push(JSON.stringify({relayGroups,relayId}));
@@ -1816,6 +1934,7 @@ function setupAisles(){
 }
 
 loadRelays();
+initSave();
 rebuildLights();
 initLampEditor();initSensors();setupAisles();drawSensors();
 drawPoints();
