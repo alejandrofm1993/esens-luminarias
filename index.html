@@ -196,7 +196,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div id="aisleForm" hidden><label>Nombre<input id="aisleName" maxlength="36" placeholder="Nombre del pasillo"></label><label>Zona para el cálculo anual<select id="aisleZone"></select></label></div>
 <div id="circuitHub" hidden><strong id="hubName"></strong><p id="hubSummary" class="hint"></p>
 <div class="row"><button id="hubLamp">Luminarias</button><button id="hubSensor">Detectores</button><button id="hubRelay">Pulsadores y telerruptores</button></div>
-<button id="eOpen" class="wide">Cálculo eléctrico · AUTO</button><div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
+<button id="toDetector" class="wide" hidden>Cambiar a detector</button><button id="eOpen" class="wide">Cálculo eléctrico · AUTO</button><div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
 <button id="aisleShare" class="wide">Copiar enlace del diseño</button><input id="aisleURL" readonly hidden><p id="aisleMsg" role="status" class="hint"></p></section>
 <section><h2>Actividad en planta</h2><div class="readouts"><div><small>Focos activos</small><strong id="active"></strong></div><div><small>Potencia actual</small><strong id="power"></strong></div></div>
 <label>Carretillas <select id="lifts"></select></label>
@@ -395,6 +395,10 @@ function updateBatch(){
  const c=circuits[Number(value)];
  const relay=c&&owner(c.id);
  const sensors=c&&detectors[c.id]?.length;
+ if(relay?.points.length&&$('batchControl').value==='sensor'){
+  $('batchHint').textContent='Todo '+c.id+' pasará a detección y se desvinculará de T'+relay.id+'.';
+  return;
+ }
  $('batchHint').textContent=relay?.points.length?'Todo el circuito comparte T'+relay.id+' y sus pulsadores.':
  sensors?'Todo el circuito comparte sus '+sensors+' detectores.':'El mando controla todo el circuito. Para un mando independiente crea otro circuito.';
 }
@@ -415,6 +419,27 @@ function createFromSelection(){
  prepareDetections();syncAisleControls();
  return circuits.length-1;
 }
+function convertToDetector(c){
+ const relay=owner(c.id);
+ if(relay){
+  const remaining=relay.names.filter(name=>name!==c.id);
+  if(!remaining.length&&relay.points.length&&!window.confirm('¿Cambiar '+c.id+' a detector y retirar T'+relay.id+' con sus pulsadores exclusivos?'))return false;
+  relay.names=remaining;
+  if(!remaining.length)relayGroups=relayGroups.filter(group=>group!==relay);
+  if(!currentGroup())relayId=relayGroups[0]?.id||1;
+  moving=0;
+  historySteps.length=0;
+  drawPoints();
+ }
+ if(!detectors[c.id]?.length)delete detectors[c.id];
+ if(settings(c).mode!=='dali')settings(c).mode='sensor';
+ prepareDetections();
+ return true;
+}
+function editPresence(c){
+ setSensorEditor(true);
+ if(!detectors[c.id]?.length)startSensor('new');
+}
 function applyBatch(){
  if(!marked.size)return;
  const value=$('batchTarget').value;
@@ -426,28 +451,23 @@ function applyBatch(){
  if(mode==='relay'&&detectors[c.id]?.length&&!owner(c.id)?.points.length){
   $('batchHint').textContent='Este circuito tiene detectores. Para controlar solo la selección con pulsadores, crea un circuito nuevo.';return;
  }
- if(mode==='sensor'&&owner(c.id)?.points.length){
-  $('batchHint').textContent='Este circuito ya está gobernado por un telerruptor. Elige otro circuito o retira antes la asociación.';return;
- }
- const layout=lampGroups().map(group=>group.lights.filter(light=>!marked.has(light)));
- layout[index].push(...marked);
+ if(mode==='sensor'&&!convertToDetector(c))return;
+ const layout=lampGroups().map((group,i)=>i===index?group.lights.slice():group.lights.filter(light=>!marked.has(light)));
+ for(const light of marked)if(!layout[index].includes(light))layout[index].push(light);
  $('lampCircuit').value=c?index:'pending';
  lampMode='single';
  updateLayout(layout);
  if(!c||mode==='keep')return;
  setLampEditor(false);
  choose(index);
- if(mode==='sensor'){
-  if(settings(c).mode!=='dali')settings(c).mode='sensor';
-  persist();
-  setSensorEditor(true);
-  if(!detectors[c.id]?.length)startSensor('new');
- }else $('hubRelay').onclick();
+ if(mode==='sensor')editPresence(c);
+ else $('hubRelay').onclick();
 }
 function initBatch(){
  zones.forEach((zone,i)=>option($('batchZone'),i,zone.name));
  $('batch').onclick=selectBatch;
  $('batchTarget').onchange=updateBatch;
+ $('batchControl').onchange=updateBatch;
  $('batchApply').onclick=applyBatch;
  $('allPending').onclick=()=>{
   marked.clear();
@@ -967,6 +987,8 @@ function choose(index){
  const chosen=circuits[index];
  $('hubName').textContent=chosen.name;
  const relay=owner(chosen.id);
+ $('toDetector').hidden=!relay?.points.length;
+ $('toDetector').textContent='Cambiar '+chosen.id+' a detector';
  $('hubSummary').textContent=chosen.count+' luminarias · '+(detectors[chosen.id]?.length??0)+' detectores colocados · '+(relay?.points.length||0)+' pulsadores'+(relay?' · T'+relay.id:'')+branchSummary(chosen);
  $('renameBox').hidden=aisleDefs===null;
  $('renameInput').value=chosen.name;
@@ -1918,6 +1940,11 @@ function setupAisles(){
   location.hash=designPrefix+btoa(JSON.stringify(data)).replace(/=+$/,'');
  };
  $('hubLamp').onclick=()=>setLampEditor(true,true);
+ $('toDetector').onclick=()=>{
+  const c=circuits[selected];
+  if(!convertToDetector(c))return;
+  persist();choose(selected);editPresence(c);
+ };
  $('hubSensor').onclick=()=>setSensorEditor(true);
  $('hubRelay').onclick=()=>{
   const name=circuits[selected].id;
