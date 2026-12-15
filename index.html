@@ -66,7 +66,8 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 #electric .eList .row{padding:9px;background:#e6f5f2;margin:4px 0;border-radius:6px}
 #electric .wide,#eOpen{margin-top:8px}
 #electric summary{cursor:pointer}
-#autosave{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px;background:#e2f4ee;color:#134842;font-size:13px}#autosave button,#autosave select{font-size:12px;padding:6px;border-radius:6px}#toCloud{background:#115956;color:white}@media print{#autosave{display:none}}</style></head>
+#autosave{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px;background:#e2f4ee;color:#134842;font-size:13px}#autosave button,#autosave select{font-size:12px;padding:6px;border-radius:6px}#toCloud{background:#115956;color:white}@media print{#autosave{display:none}}.wall-placement #floor{cursor:crosshair}.wall-placement #buttons,.wall-placement #switches,.wall-placement #wallLayer,.editing #wallLayer,.sensor-edit #wallLayer{pointer-events:none}
+#wallAdd{margin-top:8px}#wallRemove{margin-top:4px}</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <div id="autosave"><span id="saveStatus" role="status"></span><button id="saveNow">Guardar ahora</button><button id="toCloud">Abrir en editor privado</button><span id="versionBox" hidden><select id="saveVersions" aria-label="Historial de versiones"></select> <button id="viewVersion">Ver versión</button> <a href="/">Actual</a></span></div>
@@ -115,7 +116,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <path d="M460 365L466 802H1382L1390 401M860 802V574M958 800V516M1063 800V518M1176 800V518M1282 800V518M1390 518L888 507V435M1382 802V1046L170 1052M1382 949H1530M579 906V1132M686 891V1119M776 905V1134M870 951V1126" stroke="#ff974e" stroke-width="3.5" stroke-dasharray="11 9" opacity=".79"/>
 <path d="M230 840V411H628V544H934V494H1370V409H1500V662H1430V856H680L658 805V544M1387 858V905H1628V928H1662L1644 1070" stroke="#54c5ff" stroke-width="4" opacity=".85"/>
 </g>
-<g id="aisleLines"></g><g id="aisleDraft"></g><g id="beams"></g><g id="pendingLights" pointer-events="none"></g><g id="sensorLayer" pointer-events="none"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="lampLayer" pointer-events="none"></g>
+<g id="aisleLines"></g><g id="aisleDraft"></g><g id="beams"></g><g id="pendingLights" pointer-events="none"></g><g id="sensorLayer" pointer-events="none"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="wallLayer"></g><g id="lampLayer" pointer-events="none"></g>
 </svg></div>
 <div class="leg"><span><i style="--c:#ff9849" class="route"></i>Carretillas</span><span><i class="route" style="--c:#54c5ff"></i>Peatones</span><span><i style="--c:#ffda69"></i>Foco activo</span><span><i style="--c:#67838c"></i>En espera</span><span id="counts"></span><span id="relaySummary"></span></div>
 <div class="scrub"><button class="primary" id="play">Ⅱ Pausar</button><button id="restart" title="Volver al inicio" aria-label="Volver al inicio">↺</button><input id="time" type="range" min="0" max="90" value="0" step=".1" aria-label="Tiempo de simulación"><output id="clock">0:00 / 1:30</output><select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
@@ -146,7 +147,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <p><strong id="batchCount"></strong></p>
 <label>Destino<select id="batchTarget"></select></label>
 <div id="batchCreate"><label>Nombre<input id="batchName" maxlength="36" placeholder="Nombre del circuito"></label><label>Zona<select id="batchZone"></select></label></div>
-<label>Mando<select id="batchControl"><option value="keep">Solo asignar</option><option value="sensor">Detector</option><option value="relay">Pulsador y telerruptor</option></select></label>
+<label>Mando<select id="batchControl"><option value="keep">Solo asignar</option><option value="sensor">Detector</option><option value="wall">Interruptor</option><option value="relay">Pulsador y telerruptor</option></select></label>
 <p id="batchHint" class="hint"></p>
 <button id="batchApply" class="wide primary">Aplicar asignación</button>
 </div>
@@ -196,7 +197,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div id="aisleForm" hidden><label>Nombre<input id="aisleName" maxlength="36" placeholder="Nombre del pasillo"></label><label>Zona para el cálculo anual<select id="aisleZone"></select></label></div>
 <div id="circuitHub" hidden><strong id="hubName"></strong><p id="hubSummary" class="hint"></p>
 <div class="row"><button id="hubLamp">Luminarias</button><button id="hubSensor">Detectores</button><button id="hubRelay">Pulsadores y telerruptores</button></div>
-<button id="toDetector" class="wide" hidden>Cambiar a detector</button><button id="eOpen" class="wide">Cálculo eléctrico · AUTO</button><div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
+<button class="wide" id="wallAdd">Interruptor</button><button class="wide" id="wallRemove" hidden>Quitar interruptor</button><button id="toDetector" class="wide" hidden>Cambiar a detector</button><button id="eOpen" class="wide">Cálculo eléctrico · AUTO</button><div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
 <button id="aisleShare" class="wide">Copiar enlace del diseño</button><input id="aisleURL" readonly hidden><p id="aisleMsg" role="status" class="hint"></p></section>
 <section><h2>Actividad en planta</h2><div class="readouts"><div><small>Focos activos</small><strong id="active"></strong></div><div><small>Potencia actual</small><strong id="power"></strong></div></div>
 <label>Carretillas <select id="lifts"></select></label>
@@ -207,7 +208,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <h2>Control por pasillo</h2><p class="hint">Elige un circuito o pulsa «Pulsadores» para situar mandos en el plano.</p>
 <select id="circuit" class="wide" aria-label="Circuito seleccionado"></select>
 <div class="state" id="state"><b id="level"></b><span id="reason"></span></div>
-<label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
+<label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="wall">Interruptor</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
 <div id="timer"><label for="hold">Retardo al salir <output id="delay"></output></label><input id="hold" class="range" type="range" min="0" max="30" step="1" value="5"></div>
 <button id="pulse" class="wide" hidden>Pulsar</button>
 <p class="hint" id="rule"></p>
@@ -395,6 +396,10 @@ function updateBatch(){
  const c=circuits[Number(value)];
  const relay=c&&owner(c.id);
  const sensors=c&&detectors[c.id]?.length;
+ if($('batchControl').value==='wall'&&value!=='pending'){
+  $('batchHint').textContent='Un interruptor de dos posiciones controlará todas las luminarias del circuito en los tres escenarios.';
+  return;
+ }
  if(relay?.points.length&&$('batchControl').value==='sensor'){
   $('batchHint').textContent='Todo '+c.id+' pasará a detección y se desvinculará de T'+relay.id+'.';
   return;
@@ -419,11 +424,70 @@ function createFromSelection(){
  prepareDetections();syncAisleControls();
  return circuits.length-1;
 }
-function convertToDetector(c){
+let placingWall=null;
+function activeWall(c){
+ return c.wall&&!owner(c.id)?.points.length;
+}
+function stopWallPlacement(){
+ if(!placingWall)return;
+ placingWall=null;
+ $('editBar').hidden=true;
+ $('screen').classList.toggle('wall-placement',false);
+}
+function positionWall(c){
+ cancelAisle();
+ placingWall=c;
+ $('screen').classList.toggle('wall-placement',true);
+ $('editBar').hidden=false;
+ $('placement').textContent='Pulsa el plano para situar el interruptor de '+c.id+'. Esc conserva la posición actual.';
+}
+function installWall(c){
+ if(!detachRelay(c,'interruptor'))return false;
+ if(!c.wall){
+  const [x,y]=c.start;
+  c.wall=[x>1700?x-44:x+44,y,false];
+ }
+ return true;
+}
+function toggleWall(c){
+ if(!activeWall(c)||editing||lampEditing||detectorEditing||creatingAisle||placingWall)return;
+ c.wall[2]=!c.wall[2];
+ persist();choose(circuits.indexOf(c));
+}
+function drawWalls(){
+ const layer=$('wallLayer');
+ layer.replaceChildren();
+ for(const c of circuits){
+  if(!activeWall(c))continue;
+  const [x,y,on]=c.wall;
+  const title='Interruptor de '+c.id+' · '+(on?'Encendido':'Apagado');
+  const g=svg(layer,'g',{transform:'translate('+x+' '+y+')',role:'switch',tabindex:0,'aria-label':title,'aria-checked':on,style:'cursor:pointer'});
+  svg(g,'title').textContent=title;
+  svg(g,'rect',{x:-23,y:-16,width:46,height:32,rx:9,fill:on?'#077255':'#24394d',stroke:'#fff','stroke-width':2});
+  svg(g,'circle',{cx:on?11:-11,cy:0,r:8,fill:on?'#87ffce':'#cbd5df'});
+  svg(g,'text',{x:on?-10:10,y:6,'text-anchor':'middle',fill:'white','font-size':17,'font-weight':700}).textContent=on?'I':'0';
+  press(g,()=>toggleWall(c));
+ }
+}
+$('wallAdd').onclick=()=>{
+ const c=circuits[selected];
+ if(!activeWall(c)){
+  if(!installWall(c))return;
+  persist();choose(selected);
+ }
+ positionWall(c);
+};
+$('wallRemove').onclick=()=>{
+ delete circuits[selected].wall;
+ persist();choose(selected);
+};
+document.addEventListener('keydown',event=>{if(event.key==='Escape')stopWallPlacement();});
+
+function detachRelay(c,target){
  const relay=owner(c.id);
  if(relay){
   const remaining=relay.names.filter(name=>name!==c.id);
-  if(!remaining.length&&relay.points.length&&!window.confirm('¿Cambiar '+c.id+' a detector y retirar T'+relay.id+' con sus pulsadores exclusivos?'))return false;
+  if(!remaining.length&&relay.points.length&&!window.confirm('¿Cambiar '+c.id+' a '+target+' y retirar T'+relay.id+' con sus pulsadores exclusivos?'))return false;
   relay.names=remaining;
   if(!remaining.length)relayGroups=relayGroups.filter(group=>group!==relay);
   if(!currentGroup())relayId=relayGroups[0]?.id||1;
@@ -431,6 +495,11 @@ function convertToDetector(c){
   historySteps.length=0;
   drawPoints();
  }
+ return true;
+}
+function convertToDetector(c){
+ if(!detachRelay(c,'detector'))return false;
+ delete c.wall;
  if(!detectors[c.id]?.length)delete detectors[c.id];
  if(settings(c).mode!=='dali')settings(c).mode='sensor';
  prepareDetections();
@@ -451,6 +520,7 @@ function applyBatch(){
  if(mode==='relay'&&detectors[c.id]?.length&&!owner(c.id)?.points.length){
   $('batchHint').textContent='Este circuito tiene detectores. Para controlar solo la selección con pulsadores, crea un circuito nuevo.';return;
  }
+ if(mode==='wall'&&!installWall(c))return;
  if(mode==='sensor'&&!convertToDetector(c))return;
  const layout=lampGroups().map((group,i)=>i===index?group.lights.slice():group.lights.filter(light=>!marked.has(light)));
  for(const light of marked)if(!layout[index].includes(light))layout[index].push(light);
@@ -460,7 +530,8 @@ function applyBatch(){
  if(!c||mode==='keep')return;
  setLampEditor(false);
  choose(index);
- if(mode==='sensor')editPresence(c);
+ if(mode==='wall')positionWall(c);
+ else if(mode==='sensor')editPresence(c);
  else $('hubRelay').onclick();
 }
 function initBatch(){
@@ -714,6 +785,7 @@ function placeLamp(x,y){
  $('replaceLine').checked=false;
 }
 function setLampEditor(enabled,useSelected=false){
+ stopWallPlacement();
  if(enabled)cancelAisle();
  if(enabled&&detectorEditing)setSensorEditor(false);
  if(enabled&&editing)setEditor(false);
@@ -925,6 +997,7 @@ function prepareDetections(){
  }
 }
 function lightState(c,tick){
+ if(activeWall(c))return [c.wall[2]?100:0,'Interruptor · '+(c.wall[2]?'I':'0')];
  const group=owner(c.id);
  if(group?.points.length)return [group.on?100:0,'Telerruptor T'+group.id+' · '+group.points.map(p=>'S'+p[0]).join(', ')];
  const {mode,hold,on}=settings(c);
@@ -983,11 +1056,15 @@ function draw(){
  $('time').value=elapsed;
 }
 function choose(index){
+ stopWallPlacement();
+ drawWalls();
  if(!circuits[index]){render();draw();return;}
  const chosen=circuits[index];
  $('hubName').textContent=chosen.name;
  const relay=owner(chosen.id);
- $('toDetector').hidden=!relay?.points.length;
+ $('wallAdd').textContent=activeWall(chosen)?'Mover interruptor':'Añadir interruptor';
+ $('wallRemove').hidden=!activeWall(chosen);
+ $('toDetector').hidden=!relay?.points.length&&!activeWall(chosen);
  $('toDetector').textContent='Cambiar '+chosen.id+' a detector';
  $('hubSummary').textContent=chosen.count+' luminarias · '+(detectors[chosen.id]?.length??0)+' detectores colocados · '+(relay?.points.length||0)+' pulsadores'+(relay?' · T'+relay.id:'')+branchSummary(chosen);
  $('renameBox').hidden=aisleDefs===null;
@@ -1018,6 +1095,14 @@ function choose(index){
   $('pulse').hidden=false;
   $('pulse').textContent='Conmutar T'+group.id;
   $('rule').textContent='Pulsa cualquier S de T'+group.id+' para conmutar '+group.names.join(', ')+'. Edita las asociaciones desde «Pulsadores».';
+ }
+ if(activeWall(c)){
+  $('control').value='wall';
+  $('timer').hidden=true;
+  $('pulse').hidden=false;
+  $('pulse').textContent=c.wall[2]?'I · Apagar':'0 · Encender';
+  $('rule').textContent='Mando directo en los tres escenarios. Pulsa el interruptor del plano. Al quitarlo se recupera el modo anterior.';
+  $('hubSummary').textContent+=' · Interruptor '+(c.wall[2]?'I':'0');
  }
  selectedZone=c.zone;
  render();
@@ -1061,8 +1146,14 @@ zones.forEach((z,i)=>{
  $('zones').append(b);
 });
 $('circuit').onchange=e=>choose(Number(e.target.value));
-$('control').onchange=e=>{settings(circuits[selected]).mode=e.target.value;persist();choose(selected);};
+$('control').onchange=e=>{
+ const c=circuits[selected];
+ if(e.target.value==='wall')return $('wallAdd').onclick();
+ delete c.wall;
+ settings(c).mode=e.target.value;persist();choose(selected);
+};
 $('pulse').onclick=()=>{
+ if(activeWall(circuits[selected]))return toggleWall(circuits[selected]);
  const group=owner(circuits[selected].id);
  if(group?.points.length){toggleRelay(group);return;}
  const current=settings(circuits[selected]);
@@ -1198,6 +1289,7 @@ function changedSensors(){
 function sensorSnapshot(){sensorUndo.push(JSON.stringify(detectors));if(sensorUndo.length>40)sensorUndo.shift();}
 function startSensor(action){detectorAction=action;detectorStart=null;sensorUI();}
 function setSensorEditor(enabled){
+ stopWallPlacement();
  if(enabled)cancelAisle();
  if(enabled&&editing)setEditor(false);
  if(enabled&&lampEditing)setLampEditor(false);
@@ -1290,6 +1382,7 @@ function activeGroups(){
 }
 function packed(){
  const groups=activeGroups().map(g=>[g.id,g.names,g.points]);
+ const walls=circuits.filter(c=>c.wall).map(c=>[c.id,c.wall]);
  const changes=layoutDiff();
  const modes=circuits.flatMap(c=>c.settings.flatMap((setting,i)=>
   setting&&setting.mode!==defaults(c,i).mode?[[c.id,i,setting.mode]]:[]));
@@ -1303,13 +1396,21 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,groups,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,groups,walls,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
  if(Array.isArray(parsed))return {groups:decodeGroups(data),layout:sampleLights};
  if(parsed.v!==2||!Array.isArray(parsed.models)||parsed.models.length>500||!Array.isArray(parsed.rows))throw Error();
  if(parsed.aisles!=null)installAisles(parsed.aisles);
+ if(Array.isArray(parsed.walls)){
+  for(const entry of parsed.walls){
+   if(!Array.isArray(entry))continue;
+   const [id,wall]=entry;
+   const c=circuits.find(item=>item.id===id);
+   if(c&&Array.isArray(wall)&&validAnchor(wall.slice(0,2))&&typeof wall[2]==='boolean')c.wall=wall;
+  }
+ }
  if(Array.isArray(parsed.modes)){
   for(const entry of parsed.modes){
    if(!Array.isArray(entry))continue;
@@ -1613,6 +1714,7 @@ function syncEditor(){
  draw();
 }
 function setEditor(enabled){
+ stopWallPlacement();
  if(enabled)cancelAisle();
  if(enabled&&detectorEditing)setSensorEditor(false);
  if(enabled&&lampEditing)setLampEditor(false);
@@ -1656,6 +1758,12 @@ $('undo').onclick=()=>{
  changed();
 };
 $('floor').addEventListener('click',event=>{
+ if(placingWall){
+  const point=planPosition(event);
+  if(!point)return;
+  placingWall.wall=[...point,placingWall.wall[2]];
+  persist();choose(selected);return;
+ }
  if(creatingAisle){const point=planPosition(event);if(point)traceAisle(point);return;}
  if(detectorEditing){const point=planPosition(event);if(point)sensorClick(...point);return;}
  if((!editing&&!lampEditing)||event.composedPath().some(el=>el===$('switches')||el===$('buttons')))return;
@@ -1724,6 +1832,7 @@ function syncAisleControls(){
  if(aisleDefs!==null)$('walkNote').textContent='El recorrido peatonal utiliza el alumbrado general de las zonas que definas.';
 }
 function openAisleForm(){
+ stopWallPlacement();
  if(creatingAisle){cancelAisle();return;}
  creatingAisle=true;aisleStart=null;aisleResume=running;setRunning(false);
  $('aisleForm').hidden=false;$('editBar').hidden=false;
