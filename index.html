@@ -51,7 +51,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 #actionHint{color:#785110}
 .placing #switches,.placing #lampLayer,.placing #beams{pointer-events:none}
 .placing #switches{opacity:.5}
-.placing #buttons{opacity:.85}
+.placing #buttons{opacity:.35;pointer-events:none}#batch,#placeFirst{margin:8px 0;background:#d3f5ef;color:#084943}#batchPanel{padding:10px;background:#eff8f6;border-radius:10px}
 .placing .drawing{touch-action:manipulation}
 .placing #beams{opacity:.85}
 .placing.erasing #buttons{pointer-events:none}.placing #traffic{pointer-events:none}
@@ -114,7 +114,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <path d="M460 365L466 802H1382L1390 401M860 802V574M958 800V516M1063 800V518M1176 800V518M1282 800V518M1390 518L888 507V435M1382 802V1046L170 1052M1382 949H1530M579 906V1132M686 891V1119M776 905V1134M870 951V1126" stroke="#ff974e" stroke-width="3.5" stroke-dasharray="11 9" opacity=".79"/>
 <path d="M230 840V411H628V544H934V494H1370V409H1500V662H1430V856H680L658 805V544M1387 858V905H1628V928H1662L1644 1070" stroke="#54c5ff" stroke-width="4" opacity=".85"/>
 </g>
-<g id="aisleLines"></g><g id="aisleDraft"></g><g id="beams"></g><g id="sensorLayer" pointer-events="none"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="lampLayer" pointer-events="none"></g>
+<g id="aisleLines"></g><g id="aisleDraft"></g><g id="beams"></g><g id="pendingLights" pointer-events="none"></g><g id="sensorLayer" pointer-events="none"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="lampLayer" pointer-events="none"></g>
 </svg></div>
 <div class="leg"><span><i style="--c:#ff9849" class="route"></i>Carretillas</span><span><i class="route" style="--c:#54c5ff"></i>Peatones</span><span><i style="--c:#ffda69"></i>Foco activo</span><span><i style="--c:#67838c"></i>En espera</span><span id="counts"></span><span id="relaySummary"></span></div>
 <div class="scrub"><button class="primary" id="play">Ⅱ Pausar</button><button id="restart" title="Volver al inicio" aria-label="Volver al inicio">↺</button><input id="time" type="range" min="0" max="90" value="0" step=".1" aria-label="Tiempo de simulación"><output id="clock">0:00 / 1:30</output><select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
@@ -138,6 +138,17 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <select id="lampCircuit" class="wide"></select>
 <p class="hint" id="lampSummary"></p>
 <div class="lampModes"><button id="single">Un foco</button><button id="line">Fila</button><button id="editOne">Editar</button><button id="erase">Eliminar</button></div>
+<button id="batch" class="wide">Seleccionar y asignar</button>
+<div id="batchPanel" hidden>
+<p class="hint">Pulsa cada foco en el plano para incluirlo o quitarlo.</p>
+<div class="row"><button id="allPending">Todas sin asignar</button><button id="clearBatch">Limpiar selección</button></div>
+<p><strong id="batchCount"></strong></p>
+<label>Destino<select id="batchTarget"></select></label>
+<div id="batchCreate"><label>Nombre<input id="batchName" maxlength="36" placeholder="Nombre del circuito"></label><label>Zona<select id="batchZone"></select></label></div>
+<label>Mando<select id="batchControl"><option value="keep">Solo asignar</option><option value="sensor">Detector</option><option value="relay">Pulsador y telerruptor</option></select></label>
+<p id="batchHint" class="hint"></p>
+<button id="batchApply" class="wide primary">Aplicar asignación</button>
+</div>
 <div id="rowControls" hidden>
 <label>Focos en la fila <input id="rowSize" type="number" min="2" max="60" step="1" value="4" required></label>
 <label>Dirección<select id="rowAxis"><option value="auto">Horizontal o vertical</option><option value="free">Libre</option></select></label>
@@ -178,7 +189,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <button class="wide" id="share">Copiar enlace del diseño</button><input id="shareText" aria-label="Enlace del diseño" readonly hidden><p role="status" id="editStatus"></p></section>
 </aside>
 <aside class="panel" id="normal"><section id="userCircuits"><h2>Mis circuitos</h2>
-<p id="emptyHelp" class="hint">Crea tu primer pasillo para asignarle luminarias y mandos.</p>
+<p id="emptyHelp" class="hint">Coloca los focos y después selecciona los que compartirán circuito.</p><button id="placeFirst" class="wide">Colocar luminarias</button><p class="hint" id="pendingInfo"></p>
 <button id="aisleNew" class="primary wide">Crear pasillo o circuito</button>
 <button id="oldPlan" class="wide" hidden>Crear un plano en blanco</button>
 <div id="aisleForm" hidden><label>Nombre<input id="aisleName" maxlength="36" placeholder="Nombre del pasillo"></label><label>Zona para el cálculo anual<select id="aisleZone"></select></label></div>
@@ -262,7 +273,7 @@ function validInput(id, fallback) {
 }
 
 function totals(index, hours, tariff) {
- const investment = zones.reduce((sum,z) => sum + z.cents/100 + (z.lamps ? z.costs[index] : 0),0);
+ const investment = pending.cents/100 + zones.reduce((sum,z) => sum + z.cents/100 + (z.lamps ? z.costs[index] : 0),0);
  const energy = zones.reduce((sum,z) => sum + z.watts/1000*hours*z.factors[index],0);
  return {investment,energy,annual:energy*tariff,total:investment+energy*tariff*5};
 }
@@ -347,15 +358,114 @@ let picked=null;
 let relocating=false;
 let resumeLamps=false;
 const lightHistory=[];
+const pending={id:'Sin asignar',lights:[],count:0,watts:0,cents:0};
+const marked=new Set();
+function lampGroups(){return [...circuits,pending];}
+function showPending(){
+ const layer=$('pendingLights');
+ layer.replaceChildren();
+ pending.count=pending.lights.length;
+ pending.watts=0;pending.cents=0;
+ for(const [x,y,w,price,kind] of pending.lights){
+  pending.watts+=w;pending.cents+=price;
+  const dot=svg(layer,'g',{transform:'translate('+x+' '+y+')',fill:'#ffae43',stroke:'#432802','stroke-width':2});
+  if(kind===0)svg(dot,'circle',{r:8});
+  else svg(dot,'rect',{x:-10,y:-5,width:20,height:10,rx:kind===1?1:5});
+ }
+ $('pendingInfo').textContent=pending.count?pending.count+' en naranja sin asignar · Incluidas en inversión y pendientes de cálculo de consumo.':'';
+}
+function selectBatch(){
+ const destination=$('batchTarget');
+ destination.replaceChildren();
+ if(aisleDefs!==null)option(destination,'new','Crear circuito con la selección');
+ circuits.forEach((c,i)=>option(destination,i,c.name));
+ option(destination,'pending','Sin asignar');
+ $('batchName').value='';
+ $('batchControl').value='keep';
+ updateBatch();
+ setLampMode('batch');
+}
+function updateBatch(){
+ const value=$('batchTarget').value;
+ $('batchCreate').hidden=value!=='new';
+ $('batchControl').disabled=value==='pending';
+ $('batchApply').disabled=!marked.size;
+ $('batchCount').textContent=marked.size+' seleccionadas';
+ const c=circuits[Number(value)];
+ const relay=c&&owner(c.id);
+ const sensors=c&&detectors[c.id]?.length;
+ $('batchHint').textContent=relay?.points.length?'Todo el circuito comparte T'+relay.id+' y sus pulsadores.':
+ sensors?'Todo el circuito comparte sus '+sensors+' detectores.':'El mando controla todo el circuito. Para un mando independiente crea otro circuito.';
+}
+function createFromSelection(){
+ const name=$('batchName').value.trim();
+ if(!acceptableName(name)||aisleDefs.length>=limitAisles){
+  $('batchHint').textContent='Escribe un nombre único de hasta 36 caracteres. Máximo 80 circuitos.';return;
+ }
+ const points=Array.from(marked,l=>l.slice(0,2));
+ let start=points[0],end=start,longest=0;
+ for(const a of points)for(const b of points){
+  const distance=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  if(distance>longest){longest=distance;start=a;end=b;}
+ }
+ if(longest<12)end=[start[0]+(start[0]<1700?50:-50),start[1]];
+ const def=[name,Number($('batchZone').value),start,end];
+ registerAisle(def);
+ prepareDetections();syncAisleControls();
+ return circuits.length-1;
+}
+function applyBatch(){
+ if(!marked.size)return;
+ const value=$('batchTarget').value;
+ const mode=value==='pending'?'keep':$('batchControl').value;
+ let index=value==='pending'?circuits.length:Number(value);
+ if(value==='new')index=createFromSelection();
+ if(index===undefined)return;
+ const c=circuits[index];
+ if(mode==='relay'&&detectors[c.id]?.length&&!owner(c.id)?.points.length){
+  $('batchHint').textContent='Este circuito tiene detectores. Para controlar solo la selección con pulsadores, crea un circuito nuevo.';return;
+ }
+ if(mode==='sensor'&&owner(c.id)?.points.length){
+  $('batchHint').textContent='Este circuito ya está gobernado por un telerruptor. Elige otro circuito o retira antes la asociación.';return;
+ }
+ const layout=lampGroups().map(group=>group.lights.filter(light=>!marked.has(light)));
+ layout[index].push(...marked);
+ $('lampCircuit').value=c?index:'pending';
+ lampMode='single';
+ updateLayout(layout);
+ if(!c||mode==='keep')return;
+ setLampEditor(false);
+ choose(index);
+ if(mode==='sensor'){
+  if(settings(c).mode!=='dali')settings(c).mode='sensor';
+  persist();
+  setSensorEditor(true);
+  if(!detectors[c.id]?.length)startSensor('new');
+ }else $('hubRelay').onclick();
+}
+function initBatch(){
+ zones.forEach((zone,i)=>option($('batchZone'),i,zone.name));
+ $('batch').onclick=selectBatch;
+ $('batchTarget').onchange=updateBatch;
+ $('batchApply').onclick=applyBatch;
+ $('allPending').onclick=()=>{
+  marked.clear();
+  pending.lights.forEach(light=>marked.add(light));
+  syncLamps();
+ };
+ $('clearBatch').onclick=()=>{marked.clear();syncLamps();};
+ $('placeFirst').onclick=()=>setLampEditor(true);
+}
+
 function layoutDiff(){
- return circuits.flatMap((c,i)=>JSON.stringify(c.lights)===JSON.stringify(sampleLights[i])?[]:[[c.id,c.lights]]);
+ return lampGroups().flatMap((c,i)=>JSON.stringify(c.lights)===JSON.stringify(sampleLights[i]||[])?[]:[[c===pending?null:c.id,c.lights]]);
 }
 function readLayout(changes){
- if(!Array.isArray(changes)||changes.length>circuits.length)throw Error();
- const layout=sampleLights.slice();
+ if(!Array.isArray(changes)||changes.length>circuits.length+1)throw Error();
+ const layout=[...sampleLights,[]];
  const used=new Set();
  for(const [id,rows] of changes){
-  const index=circuits.findIndex(c=>c.id===id);
+  const index=id===null?circuits.length:circuits.findIndex(c=>c.id===id);
   if(index<0||used.has(id)||!Array.isArray(rows))throw Error();
   used.add(id);
   for(const item of rows){
@@ -369,7 +479,7 @@ function readLayout(changes){
  return layout;
 }
 function setLayout(layout){
- circuits.forEach((c,i)=>{c.lights=layout[i];});
+ lampGroups().forEach((c,i)=>{c.lights=layout[i]||[];});
 }
 function rebuildLights(){
  for(const z of zones){z.lamps=0;z.watts=0;z.cents=0;}
@@ -399,21 +509,23 @@ function rebuildLights(){
   zone.watts+=c.watts;
   zone.cents+=c.cents;
  }
- totalLamps=zones.reduce((s,z)=>s+z.lamps,0);
+ showPending();
+ totalLamps=pending.count+zones.reduce((s,z)=>s+z.lamps,0);
  $('lampCount').textContent=totalLamps;
- $('ratedPower').textContent=number.format(zones.reduce((s,z)=>s+z.watts,0))+' W';
+ $('ratedPower').textContent=number.format(pending.watts+zones.reduce((s,z)=>s+z.watts,0))+' W';
 }
 function resetLampSelection(){
+ marked.clear();
  firstPoint=null;
  picked=null;
  relocating=false;
 }
 function lampCircuitIndex(){
- return Number($('lampCircuit').value);
+ return $('lampCircuit').value==='pending'?circuits.length:Number($('lampCircuit').value);
 }
 function pickCircuit(index){
  resetLampSelection();
- selected=index;
+ if(circuits[index])selected=index;
  $('lampCircuit').value=index;
  syncLamps();
 }
@@ -424,8 +536,12 @@ function setLampMode(mode){
 }
 function syncLamps(){
  $('screen').classList.toggle('erasing',lampMode==='erase');
- const target=circuits[lampCircuitIndex()];
- const group=owner(target.id);
+ const target=lampGroups()[lampCircuitIndex()];
+ const group=target===pending?null:owner(target.id);
+ const batch=lampMode==='batch';
+ $('batchPanel').hidden=!batch;
+ $('lampCircuit').disabled=batch;
+ if(batch)updateBatch();
  $('lampSummary').textContent=target.id+' · '+target.count+' focos · '+target.watts+' W'+(group?.points.length?' · T'+group.id:'');
  $('lampTotals').textContent=totalLamps+' focos en planta';
  $('lampUndo').disabled=!lightHistory.length;
@@ -437,7 +553,7 @@ function syncLamps(){
  $('erase').setAttribute('aria-pressed',lampMode==='erase');
  $('editOne').setAttribute('aria-pressed',lampMode==='edit');
  $('rowControls').hidden=lampMode!=='line';
- $('lampProperties').hidden=lampMode==='erase'||(lampMode==='edit'&&!picked);
+ $('lampProperties').hidden=batch||lampMode==='erase'||(lampMode==='edit'&&!picked);
  $('editActions').hidden=!picked;
  $('moveLamp').textContent=relocating?'Cancelar traslado':'Mover';
  $('lampURL').hidden=true;
@@ -445,14 +561,18 @@ function syncLamps(){
  $('actionHint').textContent=lampMode==='edit'?'Puedes cambiar de circuito desde el desplegable y pulsar «Aplicar cambios».':'Los valores se aplican a los próximos focos que coloques.';
  let instruction='Pulsa sobre el plano para añadir focos a '+target.id+'.';
  if(lampMode==='line')instruction=firstPoint?'Marca el final de la fila. Esc cancela el primer punto.':'Marca el primer y el último foco de la fila de '+target.id+'.';
- if(lampMode==='edit')instruction=picked?'Foco seleccionado en '+circuits[picked.circuit].id+'. Ajusta sus datos o pulsa «Mover».':'Selecciona una luminaria en el plano para modificarla.';
+ if(lampMode==='edit')instruction=picked?'Foco seleccionado en '+lampGroups()[picked.circuit].id+'. Ajusta sus datos o pulsa «Mover».':'Selecciona una luminaria en el plano para modificarla.';
  if(lampMode==='erase'){instruction='Pulsa el centro de cada luminaria que quieras eliminar.';$('actionHint').textContent='Puedes quitar focos de cualquier circuito. Deshacer recupera el último borrado.';}
  if(relocating)instruction='Pulsa en el nuevo emplazamiento del foco.';
+ if(batch){
+  instruction='Selecciona los focos en el plano y elige su destino.';
+  $('actionHint').textContent='';
+ }
  $('placement').textContent=instruction;
  $('lampLayer').replaceChildren();
- for(const [i,c] of circuits.entries()){
+ for(const [i,c] of lampGroups().entries()){
   c.lights.forEach(([x,y],j)=>{
-   const chosen=picked?.circuit===i&&picked?.index===j;
+   const chosen=marked.has(c.lights[j])||picked?.circuit===i&&picked?.index===j;
    const mark=svg($('lampLayer'),'g',{transform:'translate('+x+' '+y+')'});
    svg(mark,'circle',{r:chosen?16:12,fill:'transparent',stroke:chosen?'#fff':i===lampCircuitIndex()?'#55ffdf':'#8faeb8','stroke-width':chosen?5:2});
    if(chosen)svg(mark,'circle',{r:20,fill:'none',stroke:'#ff9045','stroke-width':3});
@@ -471,7 +591,7 @@ function lampValues(){
  return [Number($('lampWatts').value),Math.round(Number($('lampPrice').value)*100),Number($('kind').value),$('model').value.trim()];
 }
 function updateLayout(layout){
- lightHistory.push(circuits.map(c=>c.lights));
+ lightHistory.push(lampGroups().map(c=>c.lights));
  if(lightHistory.length>50)lightHistory.shift();
  setLayout(layout);
  finishLayout();
@@ -483,12 +603,12 @@ function finishLayout(){
  syncLamps();
 }
 function selectFixture(i,j){
- const [x,y,w,price,kind,model]=circuits[i].lights[j];
+ const [x,y,w,price,kind,model]=lampGroups()[i].lights[j];
  picked={circuit:i,index:j};
  relocating=false;
  firstPoint=null;
  lampMode='edit';
- $('lampCircuit').value=i;
+ $('lampCircuit').value=circuits[i]?i:'pending';
  $('kind').value=kind;
  $('lampWatts').value=w;
  $('lampPrice').value=price/100;
@@ -498,9 +618,9 @@ function selectFixture(i,j){
 function changeFixture(action,position){
  if(!picked)return;
  const {circuit,index}=picked;
- const old=circuits[circuit].lights[index];
+ const old=lampGroups()[circuit].lights[index];
  const target=lampCircuitIndex();
- const layout=circuits.map(c=>c.lights.slice());
+ const layout=lampGroups().map(c=>c.lights.slice());
  layout[circuit].splice(index,1);
  if(action!=='delete'){
   const values=lampValues();
@@ -525,16 +645,23 @@ function endOfRow(x,y){
 }
 function placeLamp(x,y){
  if(relocating){changeFixture('move',[x,y]);return;}
- if(lampMode==='edit'||lampMode==='erase'){
+ if(lampMode==='edit'||lampMode==='erase'||lampMode==='batch'){
   let best=20,hit=null;
-  circuits.forEach((c,i)=>c.lights.forEach(([a,b],j)=>{
+  lampGroups().forEach((c,i)=>c.lights.forEach(([a,b],j)=>{
    const distance=Math.hypot(x-a,y-b);
    if(distance<best){best=distance;hit=[i,j];}
   }));
+  if(lampMode==='batch'){
+   if(!hit)return;
+   const light=lampGroups()[hit[0]].lights[hit[1]];
+   if(marked.has(light))marked.delete(light);
+   else marked.add(light);
+   syncLamps();return;
+  }
   if(hit&&lampMode==='erase'){
    const [circuit,index]=hit;
-   $('lampCircuit').value=circuit;
-   updateLayout(circuits.map((c,i)=>i===circuit?c.lights.filter((_,j)=>j!==index):c.lights));
+   $('lampCircuit').value=circuits[circuit]?circuit:'pending';
+   updateLayout(lampGroups().map((c,i)=>i===circuit?c.lights.filter((_,j)=>j!==index):c.lights));
   }else if(hit)selectFixture(...hit);
   else if(lampMode==='erase')$('actionHint').textContent='Acerca el plano o pulsa más cerca del centro del foco.';
   else $('actionHint').textContent='Pulsa en el centro de un foco. Usa «Un foco» para añadir uno nuevo.';
@@ -544,7 +671,7 @@ function placeLamp(x,y){
  if(!specs)return;
  let points=[[x,y]];
  const target=lampCircuitIndex();
- const layout=circuits.map(c=>c.lights.slice());
+ const layout=lampGroups().map(c=>c.lights.slice());
  if(lampMode==='line'){
   if(!$('rowSize').reportValidity())return;
   if(!firstPoint){firstPoint=[x,y];syncLamps();return;}
@@ -565,7 +692,7 @@ function placeLamp(x,y){
  updateLayout(layout);
  $('replaceLine').checked=false;
 }
-function setLampEditor(enabled){
+function setLampEditor(enabled,useSelected=false){
  if(enabled)cancelAisle();
  if(enabled&&detectorEditing)setSensorEditor(false);
  if(enabled&&editing)setEditor(false);
@@ -583,7 +710,7 @@ function setLampEditor(enabled){
  if(enabled){
   resumeLamps=running;
   setRunning(false);
-  $('lampCircuit').value=selected;
+  $('lampCircuit').value=useSelected&&circuits[selected]?selected:'pending';
   lampMode='single';
   syncLamps();
  }else{
@@ -599,6 +726,8 @@ function planPosition(event){
  return x>=42&&x<=1754&&y>=186&&y<=1171?[x,y]:null;
 }
 function initLampEditor(){
+ initBatch();
+ option($('lampCircuit'),'pending','Sin asignar');
  circuits.forEach((c,i)=>option($('lampCircuit'),i,(c.id===c.name?c.name:c.id+' · '+c.name)));
  $('editLights').onclick=()=>setLampEditor(!lampEditing);
  $('showLayout').onclick=()=>setLampEditor(false);
@@ -613,8 +742,8 @@ function initLampEditor(){
  $('applyLamp').onclick=()=>changeFixture('apply');
  $('moveLamp').onclick=()=>{relocating=!relocating;syncLamps();};
  $('removeLamp').onclick=()=>changeFixture('delete');
- $('emptyCircuit').onclick=()=>updateLayout(circuits.map((c,i)=>i===lampCircuitIndex()?[]:c.lights));
- $('clearPlan').onclick=()=>updateLayout(circuits.map(()=>[]));
+ $('emptyCircuit').onclick=()=>updateLayout(lampGroups().map((c,i)=>i===lampCircuitIndex()?[]:c.lights));
+ $('clearPlan').onclick=()=>updateLayout(lampGroups().map(()=>[]));
  $('restorePlan').onclick=()=>updateLayout(sampleLights);
  $('lampUndo').onclick=()=>{
   if(!lightHistory.length)return;
@@ -909,7 +1038,7 @@ zones.forEach((z,i)=>{
  $('zones').append(b);
 });
 $('circuit').onchange=e=>choose(Number(e.target.value));
-$('control').onchange=e=>{settings(circuits[selected]).mode=e.target.value;choose(selected);};
+$('control').onchange=e=>{settings(circuits[selected]).mode=e.target.value;persist();choose(selected);};
 $('pulse').onclick=()=>{
  const group=owner(circuits[selected].id);
  if(group?.points.length){toggleRelay(group);return;}
@@ -1139,8 +1268,10 @@ function activeGroups(){
 function packed(){
  const groups=activeGroups().map(g=>[g.id,g.names,g.points]);
  const changes=layoutDiff();
+ const modes=circuits.flatMap(c=>c.settings.flatMap((setting,i)=>
+  setting&&setting.mode!==defaults(c,i).mode?[[c.id,i,setting.mode]]:[]));
  const electrical=circuits.filter(c=>c.electrical).map(c=>[c.id,c.electrical]);
- if(!electrical.length&&aisleDefs===null&&!changes.length&&!Object.keys(detectors).length)return JSON.stringify(groups);
+ if(!modes.length&&!electrical.length&&aisleDefs===null&&!changes.length&&!Object.keys(detectors).length)return JSON.stringify(groups);
  const models=[];
  const rows=changes.map(([id,lamps])=>[id,lamps.map(([x,y,w,price,kind,model])=>{
   const key=JSON.stringify([w,price,kind,model]);
@@ -1148,13 +1279,23 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,groups,detectors,electrical,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,groups,detectors,electrical,modes,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
  if(Array.isArray(parsed))return {groups:decodeGroups(data),layout:sampleLights};
  if(parsed.v!==2||!Array.isArray(parsed.models)||parsed.models.length>500||!Array.isArray(parsed.rows))throw Error();
  if(parsed.aisles!=null)installAisles(parsed.aisles);
+ if(Array.isArray(parsed.modes)){
+  for(const entry of parsed.modes){
+   if(!Array.isArray(entry))continue;
+   const [id,i,mode]=entry;
+   const c=circuits.find(item=>item.id===id);
+   if(c&&[0,1,2].includes(i)&&['sensor','manual','fixed','regulate','day','dali'].includes(mode)){
+    c.settings[i]={...defaults(c,i),mode};
+   }
+  }
+ }
  if(Array.isArray(parsed.electrical)){
   for(const entry of parsed.electrical){
    if(!Array.isArray(entry))continue;
@@ -1432,7 +1573,7 @@ function installAisles(defs){
 }
 function syncAisleControls(){
  const empty=circuits.length===0;
- for(const id of ['openSensors','editSwitches','editLights','circuit','control','pulse','hold'])$(id).disabled=empty;
+ for(const id of ['openSensors','editSwitches','circuit','control','pulse','hold'])$(id).disabled=empty;
  $('circuitHub').hidden=empty;
  $('oldPlan').hidden=aisleDefs!==null;
  $('aisleNew').hidden=aisleDefs===null;
@@ -1470,10 +1611,16 @@ function traceAisle(point){
  }
  if(Math.hypot(point[0]-aisleStart[0],point[1]-aisleStart[1])<12)return;
  const def=[name,Number($('aisleZone').value),aisleStart,point];
+ registerAisle(def);
+ const index=circuits.length-1;
+ cancelAisle();rebuildLights();prepareDetections();syncAisleControls();persist();choose(index);
+}
+function registerAisle(def){
+ const name=def[0];
+ for(const layout of lightHistory)layout.splice(circuits.length,0,[]);
  appendAisle(def);aisleDefs.push(def);sampleLights.push([]);
  const index=circuits.length-1;
  option($('lampCircuit'),index,name);option($('sensorCircuit'),name,name);
- cancelAisle();rebuildLights();prepareDetections();syncAisleControls();persist();choose(index);
 }
 function renameAisle(){
  const name=$('renameInput').value.trim(),old=circuits[selected].id;
@@ -1483,7 +1630,7 @@ function renameAisle(){
  c.label.textContent=name;c.button.setAttribute('aria-label',name);
  const width=Math.max(50,Math.min(390,name.length*11+18));c.plate.setAttribute('width',width);c.plate.setAttribute('x',-width/2);
  for(const id of ['circuit','lampCircuit','sensorCircuit']){
-  const opt=$(id).options[selected];opt.textContent=name;if(id==='sensorCircuit')opt.value=name;
+  const opt=$(id).options[selected+(id==='lampCircuit'?1:0)];opt.textContent=name;if(id==='sensorCircuit')opt.value=name;
  }
  if(Object.hasOwn(detectors,old)){detectors[name]=detectors[old];delete detectors[old];}
  relayGroups.forEach(g=>{g.names=g.names.map(n=>n===old?name:n);});
@@ -1511,6 +1658,7 @@ function deleteAisle(){
  for(const id of ['circuit','lampCircuit','sensorCircuit']){
   const select=$(id);
   select.replaceChildren();
+  if(id==='lampCircuit')option(select,'pending','Sin asignar');
   circuits.forEach((item,i)=>option(select,id==='sensorCircuit'?item.id:i,item.name));
  }
  historySteps.length=0;lightHistory.length=0;sensorUndo.length=0;
@@ -1651,7 +1799,7 @@ function setupAisles(){
   const data={v:2,groups:[],models:[],rows:[],aisles:[]};
   location.hash=designPrefix+btoa(JSON.stringify(data)).replace(/=+$/,'');
  };
- $('hubLamp').onclick=()=>setLampEditor(true);
+ $('hubLamp').onclick=()=>setLampEditor(true,true);
  $('hubSensor').onclick=()=>setSensorEditor(true);
  $('hubRelay').onclick=()=>{
   const name=circuits[selected].id;
