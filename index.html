@@ -67,7 +67,12 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 #electric .wide,#eOpen{margin-top:8px}
 #electric summary{cursor:pointer}
 #autosave{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px;background:#e2f4ee;color:#134842;font-size:13px}#autosave button,#autosave select{font-size:12px;padding:6px;border-radius:6px}#toCloud{background:#115956;color:white}@media print{#autosave{display:none}}.wall-placement #floor{cursor:crosshair}.wall-placement #buttons,.wall-placement #switches,.wall-placement #wallLayer,.editing #wallLayer,.sensor-edit #wallLayer{pointer-events:none}
-#wallAdd{margin-top:8px}#wallRemove{margin-top:4px}</style></head>
+#wallAdd{margin-top:8px}#wallRemove{margin-top:4px}.mapping #floor{cursor:crosshair}#pathHit{display:none}.mapping #pathHit{display:inline;pointer-events:all}
+#pathEditor{display:block}#pathEditor .wide{margin-top:9px}#pathEditor input[type=text],#pathName{max-width:60%;padding:6px;border:1px solid #c8d6dd;border-radius:6px}
+#pathList{max-height:210px;overflow:auto}#pathList .row{padding:7px 0;gap:4px;border-bottom:1px solid #dae7eb}
+#pathList label,#pathEditor label.row{margin:0;justify-content:flex-start;gap:6px;overflow-wrap:anywhere}#pathList label{flex:1}
+#pathList button{padding:5px;font-size:12px}#pathOpen{margin-bottom:8px;background:#d3f5ef;color:#084943}
+</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <div id="autosave"><span id="saveStatus" role="status"></span><button id="saveNow">Guardar ahora</button><button id="toCloud">Abrir en editor privado</button><span id="versionBox" hidden><select id="saveVersions" aria-label="Historial de versiones"></select> <button id="viewVersion">Ver versión</button> <a href="/">Actual</a></span></div>
@@ -76,7 +81,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div class="layout">
 <section class="screen" id="screen">
 <div class="toolbar"><div class="row"><b id="sceneTitle">Vista de planta</b><small id="livePower"></small></div>
-<div class="modes"><button id="openSensors" aria-pressed="false">Detectores</button><button id="editLights" aria-pressed="false">Luminarias</button><button id="editSwitches" aria-pressed="false"><span id="switchCount">Pulsadores</span><span id="finishLabel" hidden>Probar mandos</span></button><button id="routes" aria-pressed="true">Recorridos</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button></div></div>
+<div class="modes"><button id="openSensors" aria-pressed="false">Detectores</button><button id="editLights" aria-pressed="false">Luminarias</button><button id="editSwitches" aria-pressed="false"><span id="switchCount">Pulsadores</span><span id="finishLabel" hidden>Probar mandos</span></button><button id="routes" aria-pressed="true">Ver trazados</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button></div></div>
 <div id="editBar" hidden><span id="placement"></span></div><div class="drawing">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="10 136 1790 1048" id="floor" role="group" aria-label="Plano de ESENS con circuitos seleccionables y tráfico simulado">
 <defs>
@@ -113,10 +118,10 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <rect width="1800" height="1280" fill="url(#grid)"/>
 <g id="racks"></g>
 <g id="routesLayer" fill="none" stroke-linejoin="round" stroke-linecap="round">
-<path d="M460 365L466 802H1382L1390 401M860 802V574M958 800V516M1063 800V518M1176 800V518M1282 800V518M1390 518L888 507V435M1382 802V1046L170 1052M1382 949H1530M579 906V1132M686 891V1119M776 905V1134M870 951V1126" stroke="#ff974e" stroke-width="3.5" stroke-dasharray="11 9" opacity=".79"/>
+<g id="exampleLines"><path d="M460 365L466 802H1382L1390 401M860 802V574M958 800V516M1063 800V518M1176 800V518M1282 800V518M1390 518L888 507V435M1382 802V1046L170 1052M1382 949H1530M579 906V1132M686 891V1119M776 905V1134M870 951V1126" stroke="#ff974e" stroke-width="3.5" stroke-dasharray="11 9" opacity=".79"/>
 <path d="M230 840V411H628V544H934V494H1370V409H1500V662H1430V856H680L658 805V544M1387 858V905H1628V928H1662L1644 1070" stroke="#54c5ff" stroke-width="4" opacity=".85"/>
 </g>
-<g id="aisleLines"></g><g id="aisleDraft"></g><g id="beams"></g><g id="pendingLights" pointer-events="none"></g><g id="sensorLayer" pointer-events="none"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="wallLayer"></g><g id="lampLayer" pointer-events="none"></g>
+<g id="customLines"></g></g><g id="aisleLines"></g><g id="aisleDraft"></g><g id="beams"></g><g id="pendingLights" pointer-events="none"></g><g id="sensorLayer" pointer-events="none"></g><g id="buttons"></g><g id="traffic"></g><g id="switches"></g><g id="wallLayer"></g><g id="pathDraft" pointer-events="none"></g><g id="lampLayer" pointer-events="none"></g><rect id="pathHit" width="1800" height="1280" fill="transparent"/>
 </svg></div>
 <div class="leg"><span><i style="--c:#ff9849" class="route"></i>Carretillas</span><span><i class="route" style="--c:#54c5ff"></i>Peatones</span><span><i style="--c:#ffda69"></i>Foco activo</span><span><i style="--c:#67838c"></i>En espera</span><span id="counts"></span><span id="relaySummary"></span></div>
 <div class="scrub"><button class="primary" id="play">Ⅱ Pausar</button><button id="restart" title="Volver al inicio" aria-label="Volver al inicio">↺</button><input id="time" type="range" min="0" max="90" value="0" step=".1" aria-label="Tiempo de simulación"><output id="clock">0:00 / 1:30</output><select id="speed" aria-label="Velocidad"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
@@ -190,7 +195,22 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <section><h3>Compartir diseño</h3><p class="hint">El enlace incluye las luminarias, sus circuitos y los pulsadores. La web general conserva su configuración inicial.</p>
 <button class="wide" id="share">Copiar enlace del diseño</button><input id="shareText" aria-label="Enlace del diseño" readonly hidden><p role="status" id="editStatus"></p></section>
 </aside>
-<aside class="panel" id="normal"><section id="userCircuits"><h2>Mis circuitos</h2>
+<aside id="pathEditor" class="panel" hidden><section>
+<h2>Recorridos de planta</h2>
+<label class="row"><input type="checkbox" id="customOnly"> Solo mis recorridos</label>
+<p class="hint">Cada ruta activa añade una persona o una carretilla. El ciclo completo dura 90 s.</p>
+<div id="pathList"></div><button id="pathNew" class="wide" hidden>Nuevo recorrido</button>
+</section><section>
+<h2 id="pathTitle">Nuevo recorrido</h2>
+<label>Tipo<select id="pathKind"><option value="person">Peatón</option><option value="truck">Carretilla</option></select></label>
+<label>Nombre<input id="pathName" maxlength="40" placeholder="Opcional"></label>
+<label>Trayecto<select id="pathReturn"><option value="back">Ida y vuelta</option><option value="loop">Circuito cerrado</option></select></label>
+<p id="pathHelp" class="hint" role="status"></p>
+<div class="row"><button id="pathUndo">Deshacer punto</button><button id="pathClear">Borrar trazado</button></div>
+<button class="wide primary" id="pathSave">Guardar y simular</button>
+<button class="wide" id="pathCancel">Volver a la simulación</button>
+</section></aside>
+<aside class="panel" id="normal"><section id="userCircuits"><button class="wide" id="pathOpen">Añadir recorridos</button><h2>Mis circuitos</h2>
 <p id="emptyHelp" class="hint">Coloca los focos y después selecciona los que compartirán circuito.</p><button id="placeFirst" class="wide">Colocar luminarias</button><p class="hint" id="pendingInfo"></p>
 <button id="aisleNew" class="primary wide">Crear pasillo o circuito</button>
 <button id="oldPlan" class="wide" hidden>Crear un plano en blanco</button>
@@ -200,8 +220,8 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <button class="wide" id="wallAdd">Interruptor</button><button class="wide" id="wallRemove" hidden>Quitar interruptor</button><button id="toDetector" class="wide" hidden>Cambiar a detector</button><button id="eOpen" class="wide">Cálculo eléctrico · AUTO</button><div id="renameBox"><label>Nombre<input id="renameInput" maxlength="36"></label><button id="renameAisle">Guardar nombre</button> <button id="deleteAisle">Eliminar circuito</button></div></div>
 <button id="aisleShare" class="wide">Copiar enlace del diseño</button><input id="aisleURL" readonly hidden><p id="aisleMsg" role="status" class="hint"></p></section>
 <section><h2>Actividad en planta</h2><div class="readouts"><div><small>Focos activos</small><strong id="active"></strong></div><div><small>Potencia actual</small><strong id="power"></strong></div></div>
-<label>Carretillas <select id="lifts"></select></label>
-<label>Peatones <select id="people"></select></label>
+<label>Carretillas de ejemplo <select id="lifts"></select></label>
+<label>Peatones de ejemplo <select id="people"></select></label>
 <label>Luz natural <select id="sun"><option value="0">Baja</option><option value="1">Intermedia</option><option value="2">Alta</option></select></label>
 </section>
 <section>
@@ -221,7 +241,7 @@ main{width:96%;max-width:1640px;margin:18px auto 28px}h1,h2,h3,p{margin:0}h1{fon
 <div class="stats"><div><small>Inversión instalada</small><strong id="investment"></strong><small>Equipos, control y montaje</small></div><div><small>Consumo anual</small><strong id="energy"></strong><small id="energyCaption"></small></div><div><small>Coste anual de energía</small><strong id="annual"></strong><small id="annualCaption"></small></div><div><small>Retorno adicional</small><strong id="payback"></strong><small>Frente a LED por turno</small></div></div>
 <div class="details"><div><h3>Coste total a 5 años</h3><div id="comparison"></div><small>Inversión y energía a tarifa constante. Sin IVA, mantenimiento ni financiación.</small></div>
 <div><h3>Hipótesis de consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div><p class="hint">La comparativa utiliza las unidades, potencias y precios del plano. El coste fijo de los mandos se estima por zona con luminarias. Los pulsadores añadidos en el plano quedan pendientes de presupuestar. La potencia instantánea responde al tráfico y a los mandos. El cálculo anual usa los perfiles de uso de cada zona del escenario base y se mantiene independiente de la animación.</p></div></div>
-<p class="note">Demostración con <span id="lampCount"></span> focos y <span id="ratedPower"></span> de potencia instalada. El ejemplo parte de 100 W y 115 € por foco instalado. Distribución, tiempos, regulación y costes ilustrativos. Las rutas se basan en las marcas anteriores. Pendiente de confirmar su correspondencia con los recorridos actuales de Fase II. Los símbolos se han ampliado para facilitar la lectura. Quedan por validar la detección, los niveles de iluminación y la uniformidad.</p></section></main>
+<p class="note">Demostración con <span id="lampCount"></span> focos y <span id="ratedPower"></span> de potencia instalada. El ejemplo parte de 100 W y 115 € por foco instalado. Distribución, tiempos, regulación y costes ilustrativos. Los trazados de ejemplo se pueden desactivar en el editor de recorridos. Los símbolos se han ampliado para facilitar la lectura. Quedan por validar la detección, los niveles de iluminación y la uniformidad.</p></section></main>
 <dialog id="electric">
 <div class="row"><h2>Cálculo eléctrico</h2><button id="eClose">Cerrar</button></div>
 <p id="eTitle"></p>
@@ -880,14 +900,17 @@ const vehicles=[
  [[0,579,965],[3,579,1047],[15,174,1052],[18,174,1052],[33,685,1047],[36,685,1113],[39,685,1113],[46,685,913],[49,685,913],[54,685,1047],[58,579,1047],[61,579,1115],[65,579,1115],[72,579,917],[76,579,917],[81,579,1047],[85,579,1047],[90,579,965]],
  [[0,1100,1047],[6,871,1047],[9,871,1111],[14,871,965],[17,871,1047],[20,777,1047],[24,777,910],[30,777,1114],[32,777,1047],[47,1382,1047],[50,1382,949],[54,1530,949],[58,1382,949],[70,1390,401],[84,1382,1047],[90,1100,1047]]
 ];
+const duration=90;
 function outAndBack(points,offset) {
- const route=points.concat(points.slice(0,-1).reverse());
+ return {keys:timedRoute(points.concat(points.slice(0,-1).reverse())),offset};
+}
+function timedRoute(route){
  let length=0;
  const keys=route.map(([x,y],i)=>{
   if(i) length+=Math.hypot(x-route[i-1][0],y-route[i-1][1]);
   return [length,x,y];
  });
- return {keys:keys.map(([s,x,y])=>[s*90/length,x,y]),offset};
+ return keys.map(([s,x,y])=>[s*duration/length,x,y]);
 }
 const walkers=[
  outAndBack([[658,565],[658,803],[680,858],[1100,858]],10),
@@ -899,7 +922,6 @@ const walkers=[
  outAndBack([[1090,872],[701,872]],15),
  outAndBack([[235,822],[235,425],[445,425]],51)
 ];
-const duration=90;
 function wrap(t){return ((t%duration)+duration)%duration;}
 function poseAt(actor,time) {
  const t=wrap(time+actor.offset);
@@ -972,6 +994,136 @@ let elapsed=0;
 let running=true;
 let previousTime=null;
 let speed=1;
+let paths=[];
+let customOnly=false;
+let pathEditing=false;
+let draftPoints=[];
+let pathIndex=-1;
+let resumePaths=false;
+const originalActors=actors.length;
+function validPath(path){
+ if(!path||typeof path.name!=='string'||path.name.length>40||
+    typeof path.truck!=='boolean'||typeof path.enabled!=='boolean'||typeof path.loop!=='boolean')return false;
+ const points=path.points;
+ return Array.isArray(points)&&points.length>=(path.loop?3:2)&&points.length<=80&&
+  points.every((p,i)=>validAnchor(p)&&(!i||Math.hypot(p[0]-points[i-1][0],p[1]-points[i-1][1])>=4));
+}
+function tracePath(layer,points,truck,loop,draft=false){
+ const color=truck?'#ff9b36':'#55caff';
+ const line=points.slice();
+ if(loop&&points.length>=3)line.push(points[0]);
+ svg(layer,'polyline',{points:line.map(p=>p.join(',')).join(' '),fill:'none',stroke:color,'stroke-linejoin':'round','stroke-width':draft?6:4,'stroke-dasharray':draft?'none':'12 7'});
+ if(draft)points.forEach(([cx,cy],i)=>{
+  svg(layer,'circle',{cx,cy,r:i?8:12,fill:color,stroke:'#fff','stroke-width':3});
+ });
+}
+function rebuildPaths(){
+ for(const a of actors.splice(originalActors))a.group.remove();
+ $('customLines').replaceChildren();
+ $('exampleLines').setAttribute('display',customOnly?'none':'inline');
+ for(const id of ['lifts','people'])$(id).disabled=customOnly;
+ for(const [index,path] of paths.entries()){
+  if(!path.enabled)continue;
+  const points=path.points;
+  tracePath($('customLines'),points,path.truck,path.loop);
+  let keys;
+  if(path.loop){
+   const closed=points.slice();
+   const last=closed[closed.length-1];
+   if(last[0]!==closed[0][0]||last[1]!==closed[0][1])closed.push(closed[0]);
+   keys=timedRoute(closed);
+  }else keys=outAndBack(points,0).keys;
+  const actor=actorFor(keys,0,path.truck,index);
+  actor.custom=true;
+  svg(actor.group,'title').textContent=path.name;
+  actors.push(actor);
+ }
+ $('pathOpen').textContent=paths.length?'Editar recorridos ('+paths.length+')':'Añadir recorridos';
+}
+function refreshPaths(){
+ rebuildPaths();prepareDetections();draw();persist();
+}
+function pathList(){
+ $('pathList').replaceChildren();
+ paths.forEach((path,index)=>{
+  const row=document.createElement('div');row.className='row';
+  const label=document.createElement('label');
+  const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=path.enabled;
+  const title=document.createElement('span');
+  title.textContent=(path.truck?'Carretilla · ':'Peatón · ')+path.name;
+  enabled.onchange=()=>{path.enabled=enabled.checked;refreshPaths();};
+  label.append(enabled,title);
+  const edit=document.createElement('button');edit.textContent='Editar';
+  edit.onclick=()=>beginPath(index);
+  const remove=document.createElement('button');remove.textContent='Eliminar';
+  remove.onclick=()=>{
+   if(!window.confirm('¿Eliminar el recorrido «'+path.name+'»?'))return;
+   paths.splice(index,1);
+   if(index===pathIndex)beginPath(-1);
+   else if(index<pathIndex)pathIndex--;
+   refreshPaths();pathList();
+  };
+  row.append(label,edit,remove);$('pathList').append(row);
+ });
+}
+function previewPath(){
+ const loop=$('pathReturn').value==='loop';
+ $('pathDraft').replaceChildren();
+ tracePath($('pathDraft'),draftPoints,$('pathKind').value==='truck',loop,true);
+ $('pathUndo').disabled=$('pathClear').disabled=!draftPoints.length;
+ $('pathSave').disabled=draftPoints.length<(loop?3:2)||(paths.length>=30&&pathIndex<0);
+ $('pathHelp').textContent=paths.length>=30&&pathIndex<0?'Máximo 30 recorridos.':draftPoints.length+' / 80 puntos · Mínimo '+(loop?3:2)+'. '+(loop?'El último se une al primero.':'Regresa por el mismo camino.');
+ $('placement').textContent=draftPoints.length?'Marca cada giro y el final. Pulsa «Guardar y simular» para probarlo.':'Pulsa en el plano para marcar el inicio del recorrido.';
+}
+function beginPath(index){
+ const path=paths[index];
+ $('pathNew').hidden=index<0;
+ pathIndex=index;draftPoints=path?path.points.slice():[];
+ $('pathName').value=path?.name||'';
+ $('pathKind').value=path?.truck?'truck':'person';
+ $('pathReturn').value=path?.loop?'loop':'back';
+ $('pathTitle').textContent=path?'Editar recorrido':'Nuevo recorrido';
+ previewPath();
+}
+function pathPoint(point){
+ const last=draftPoints.at(-1);
+ if(draftPoints.length>=80||last&&Math.hypot(last[0]-point[0],last[1]-point[1])<4)return;
+ draftPoints.push(point);previewPath();
+}
+function pathView(open){
+ pathEditing=open;
+ $('normal').hidden=open;$('pathEditor').hidden=!open;$('editBar').hidden=!open;
+ $('screen').classList.toggle('editing',open);
+ $('screen').classList.toggle('mapping',open);
+ for(const id of ['editLights','editSwitches','openSensors'])$(id).disabled=open||id!=='editLights'&&!circuits.length;
+ $('traffic').setAttribute('opacity',open ? .2 : 1);
+ if(open){
+  stopWallPlacement();cancelAisle();$('editBar').hidden=false;
+  resumePaths=running;setRunning(false);
+  $('customOnly').checked=customOnly;
+  pathList();beginPath(-1);
+ }else{
+  $('pathDraft').replaceChildren();setRunning(resumePaths);
+ }
+}
+$('pathOpen').onclick=()=>pathView(true);
+$('pathNew').onclick=()=>beginPath(-1);
+$('pathKind').onchange=$('pathReturn').onchange=previewPath;
+$('pathUndo').onclick=()=>{draftPoints.pop();previewPath();};
+$('pathClear').onclick=()=>{draftPoints=[];previewPath();};
+$('pathCancel').onclick=()=>pathView(false);
+$('customOnly').onchange=()=>{customOnly=$('customOnly').checked;refreshPaths();};
+$('pathSave').onclick=()=>{
+ const truck=$('pathKind').value==='truck';
+ const name=$('pathName').value.trim()||'Ruta '+(pathIndex<0?paths.length+1:pathIndex+1);
+ const path={name,truck,loop:$('pathReturn').value==='loop',enabled:true,points:draftPoints.slice()};
+ if(!validPath(path)||pathIndex<0&&paths.length>=30)return;
+ if(pathIndex<0)paths.push(path);
+ else paths[pathIndex]=path;
+ if(!routes)$('routes').onclick();
+ elapsed=0;refreshPaths();pathView(false);setRunning(true);
+};
+
 function inside(c,x,y){
  const dx=x-c.start[0],dy=y-c.start[1];
  const along=(dx*c.axisX+dy*c.axisY)/c.length;
@@ -982,9 +1134,10 @@ function inside(c,x,y){
 }
 // Se guarda la última detección de cada circuito para poder avanzar y retroceder.
 function prepareDetections(){
- activeActors=actors.filter(a=>a.index<Number($(a.vehicle?'lifts':'people').value));
+ activeActors=actors.filter(a=>a.custom||(!customOnly&&a.index<Number($(a.vehicle?'lifts':'people').value)));
  for(const a of actors) a.group.setAttribute('display',activeActors.includes(a)?'inline':'none');
- $('counts').textContent=$('lifts').value+' carr. · '+$('people').value+' peat.';
+ const trucks=activeActors.filter(a=>a.vehicle).length;
+ $('counts').textContent=trucks+' carr. · '+(activeActors.length-trucks)+' peat.';
  for(const c of circuits){
   c.detections=new Int16Array(duration*10+1);
   c.kinds=new Uint8Array(duration*10+1);
@@ -1400,13 +1553,15 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,groups,walls,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,paths,customOnly,groups,walls,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
  if(Array.isArray(parsed))return {groups:decodeGroups(data),layout:sampleLights};
  if(parsed.v!==2||!Array.isArray(parsed.models)||parsed.models.length>500||!Array.isArray(parsed.rows))throw Error();
  if(parsed.aisles!=null)installAisles(parsed.aisles);
+ paths=Array.isArray(parsed.paths)?parsed.paths.filter(validPath).slice(0,30):[];
+ customOnly=parsed.customOnly===true;
  if(Array.isArray(parsed.walls)){
   for(const entry of parsed.walls){
    if(!Array.isArray(entry))continue;
@@ -1762,6 +1917,7 @@ $('undo').onclick=()=>{
  changed();
 };
 $('floor').addEventListener('click',event=>{
+ if(pathEditing){const point=planPosition(event);if(point)pathPoint(point);return;}
  if(placingWall){
   const point=planPosition(event);
   if(!point)return;
@@ -2074,6 +2230,7 @@ function setupAisles(){
 }
 
 loadRelays();
+rebuildPaths();
 initSave();
 rebuildLights();
 initLampEditor();initSensors();setupAisles();drawSensors();
