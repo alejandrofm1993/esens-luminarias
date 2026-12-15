@@ -99,7 +99,7 @@ body:has(#screen.presenting){overflow:hidden}
 #dayStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px 12px;font-size:13px}#dayStrip select,#dayStrip button{font-size:12px;padding:6px}#luxSample{display:flex;align-items:center;gap:6px}#dayStrip #seeStudy{margin-left:auto;background:#b4eddf;color:#113e39}
 .presenting #dayStrip,.editing #dayStrip{display:none}
 @media(max-width:600px){.dayCards{grid-template-columns:1fr}}
-p:empty{display:none}</style></head>
+p:empty{display:none}#dayRows input{width:75px;border:1px solid #98bdb5;border-radius:6px;padding:5px;text-align:right;font:inherit;color:#145344;background:#eef9f5}</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <div id="autosave"><span id="saveStatus" role="status"></span><button id="saveNow">Guardar ahora</button><button id="toCloud">Abrir en editor privado</button><span id="versionBox" hidden><select id="saveVersions" aria-label="Historial de versiones"></select> <button id="viewVersion">Ver versión</button> <a href="/">Actual</a></span></div>
@@ -109,7 +109,7 @@ p:empty{display:none}</style></head>
 <section class="screen" id="screen">
 <div class="toolbar"><div class="row"><b id="sceneTitle">Vista de planta</b><small id="livePower"></small></div>
 <div class="modes"><button id="openSensors" aria-pressed="false">Detectores</button><button id="editLights" aria-pressed="false">Luminarias</button><button id="editSwitches" aria-pressed="false"><span id="switchCount">Pulsadores</span><span id="finishLabel" hidden>Probar mandos</span></button><button id="routes" aria-pressed="true">Ver trazados</button><button id="zoom" aria-pressed="false">Almacén</button><button id="full">Ampliar</button><button id="present" title="Vista limpia a pantalla completa">▶ Simulación</button></div></div>
-<button id="leaveShow">Salir de simulación · Esc</button><div id="dayStrip"><label>Prueba con presencia <select id="dayPreview"><option value="normal">Diseño actual</option><option value="direct">LED + crepuscular</option><option value="dali">DALI + crepuscular</option></select></label><span id="luxSample" hidden><input type="range" min="0" max="600" step="1" value="150" id="dayLux" aria-label="Luz natural en lux"><output id="luxLabel"></output><strong id="dayPower"></strong></span><button id="seeStudy">Comparar DALI ↓</button></div>
+<button id="leaveShow">Salir de simulación · Esc</button><div id="dayStrip"><label>Comparativa <select id="dayPreview"><option value="normal">Diseño actual</option><option value="direct">LED + crepuscular</option><option value="dali">DALI + crepuscular</option></select></label><span id="luxSample" hidden><input type="range" min="0" max="600" step="1" value="150" id="dayLux" aria-label="Luz natural en lux"><output id="luxLabel"></output><strong id="dayPower"></strong></span><button id="seeStudy">Comparar DALI ↓</button></div>
 <div id="editBar" hidden><span id="placement"></span></div><div class="drawing">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="10 136 1790 1048" id="floor" role="group" aria-label="Plano de ESENS con circuitos seleccionables y tráfico simulado">
 <defs>
@@ -286,7 +286,7 @@ p:empty{display:none}</style></head>
 <label>Bus y puesta en marcha DALI (€)<input id="busExtra" value="0" min="0" max="1000000"></label>
 </div><p class="hint" id="dayMix"></p></details>
 <details open><summary>Resultados por circuito</summary>
-<div class="dayScroll"><table><thead><tr><th>Circuito</th><th>Focos</th><th>Retardo</th><th>Demanda en 90 s</th><th>Directo kWh/año</th><th>DALI kWh/año</th><th>Ahorro €/año</th></tr></thead><tbody id="dayRows"></tbody></table></div></details>
+<div class="dayScroll"><table><thead><tr><th>Circuito</th><th>Focos</th><th>Mando</th><th>Retardo</th><th>Demanda (% del turno)</th><th>Horas/año</th><th>Directo kWh/año</th><th>DALI kWh/año</th><th>Ahorro €/año</th></tr></thead><tbody id="dayRows"></tbody></table></div></details>
 
 
 </section>
@@ -1220,6 +1220,9 @@ let previewLux=150;
 function hasPresence(c){
  return c.count>0&&detectors[c.id]?.length!==0&&!activeWall(c)&&!owner(c.id)?.points.length&&['sensor','dali'].includes(settings(c).mode);
 }
+function manualDay(c){
+ return c.count>0&&c.dayUse!==undefined&&(activeWall(c)||!!owner(c.id)?.points.length);
+}
 function demandAt(c,tick,hold){
  return c.kinds[tick]>0||c.detections[tick]<hold*10;
 }
@@ -1229,18 +1232,25 @@ function daylightLevel(dali,lux,target){
 }
 function dayResult(c){
  const [target,partial,mid,full,premium,direct,dali]=dayValues;
- const hold=settings(c).hold;
- let ticks=0;
- for(let i=0;i<duration*10;i++)if(demandAt(c,i,hold))ticks++;
- const energy=c.watts/1000*validInput('hours',3000)*ticks/(duration*10);
+ const manual=manualDay(c);
+ const hold=manual?null:settings(c).hold;
+ let share=c.dayUse/100;
+ if(!manual){
+  let ticks=0;
+  for(let i=0;i<duration*10;i++)if(demandAt(c,i,hold))ticks++;
+  share=ticks/(duration*10);
+ }
+ const hours=validInput('hours',3000)*share;
+ const energy=c.watts/1000*hours;
  const dark=100-mid-full;
  const directEnergy=energy*(dark+mid)/100;
  const daliEnergy=energy*(dark+mid*daylightLevel(true,partial,target))/100;
- return {name:c.name,count:c.count,watts:c.watts,seconds:ticks/10,hold,directEnergy,daliEnergy,
+ return {name:c.name,count:c.count,watts:c.watts,circuit:c,manual,hours,seconds:share*duration,share,hold,directEnergy,daliEnergy,
   directCap:c.cents/100+direct,daliCap:c.cents/100+dali+c.count*premium};
 }
 function dayRender(){
- const rows=circuits.filter(hasPresence).map(dayResult);
+ const rows=circuits.filter(c=>hasPresence(c)||manualDay(c)).map(dayResult);
+ const manualCount=rows.filter(r=>r.manual).length;
  const sum=field=>rows.reduce((total,row)=>total+row[field],0);
  const tariff=validInput('tariff',.17);
  const [goal,partial,mid,full]=dayValues;
@@ -1248,9 +1258,9 @@ function dayRender(){
  const initial=sum('directCap'),upgrade=sum('daliCap')+(rows.length?dayValues[7]:0);
  const gap=upgrade-initial;
  const saving=(direct-dali)*tariff;
- $('scopeDay').textContent=rows.length?rows.length+' circuitos con detección · '+sum('count')+' luminarias · '+number.format(sum('watts'))+' W · '+scenarios[selectedScenario]:'Sin circuitos con presencia activa';
- $('daySource').textContent='Estimación · Ciclo de 90 s · Regulación lineal · '+number.format(validInput('hours',3000))+' h/año · '+tariff.toLocaleString('es-ES')+' €/kWh';
- $('dayMix').textContent='Sin luz natural '+decimal.format(100-mid-full)+' % · A '+partial+' lx con presencia · Directo 100 % · DALI '+decimal.format(100*daylightLevel(true,partial,goal))+' %';
+ $('scopeDay').textContent=rows.length?(rows.length-manualCount)+' con detección · '+manualCount+' con mando manual · '+sum('count')+' luminarias · '+number.format(sum('watts'))+' W · '+scenarios[selectedScenario]:'Sin circuitos incluidos';
+ $('daySource').textContent='Detección en 90 s · Uso manual estimado · Regulación lineal · '+number.format(validInput('hours',3000))+' h/año · '+tariff.toLocaleString('es-ES')+' €/kWh';
+ $('dayMix').textContent='Sin luz natural '+decimal.format(100-mid-full)+' % · A '+partial+' lx con demanda · Directo 100 % · DALI '+decimal.format(100*daylightLevel(true,partial,goal))+' %';
  for(const [key,energy,cap] of [['direct',direct,initial],['dali',dali,upgrade]]){
   $(key+'Kwh').textContent=decimal.format(energy)+' kWh/año';
   $(key+'Cost').textContent=euros(energy*tariff)+'/año · Inversión '+euros(cap);
@@ -1263,9 +1273,26 @@ function dayRender(){
  $('dayRows').replaceChildren();
  for(const r of rows){
   const tr=document.createElement('tr');
-  for(const item of [r.name,r.count,r.hold+' s',decimal.format(r.seconds)+' s',decimal.format(r.directEnergy),decimal.format(r.daliEnergy),decimal.format((r.directEnergy-r.daliEnergy)*tariff)]){
-   const cell=document.createElement('td');cell.textContent=item;tr.append(cell);
-  }
+  const cell=value=>{
+   const td=document.createElement('td');td.textContent=value;tr.append(td);return td;
+  };
+  cell(r.name);cell(r.count);
+  cell(r.manual?(activeWall(r.circuit)?'Interruptor':'Telerruptor T'+owner(r.circuit.id).id):'Detector');
+  cell(r.manual?'—':r.hold+' s');
+  if(r.manual){
+   const use=document.createElement('input');
+   use.type='number';use.min=0;use.max=100;use.step='any';use.required=true;
+   use.value=r.circuit.dayUse;
+   use.setAttribute('aria-label','Demanda de '+r.name+' en % del turno');
+   use.onchange=()=>{
+    if(!use.reportValidity()){use.value=r.circuit.dayUse;return;}
+    r.circuit.dayUse=use.valueAsNumber;
+    dayRender();persist();
+   };
+   cell('').append(use);
+  }else cell(decimal.format(100*r.share));
+  cell(decimal.format(r.hours));cell(decimal.format(r.directEnergy));
+  cell(decimal.format(r.daliEnergy));cell(decimal.format((r.directEnergy-r.daliEnergy)*tariff));
   $('dayRows').append(tr);
  }
 }
@@ -1298,6 +1325,12 @@ function initDay(){
 }
 
 function lightState(c,tick){
+ if(dayView!=='normal'&&manualDay(c)){
+  const on=activeWall(c)?c.wall[2]:owner(c.id).on;
+  if(!on)return [0,'Mando apagado'];
+  const level=100*daylightLevel(dayView==='dali',previewLux,dayValues[0]);
+  return [level,level?'Mando activo · '+previewLux+' lx':'Luz natural suficiente'];
+ }
  if(activeWall(c))return [c.wall[2]?100:0,'Interruptor · '+(c.wall[2]?'I':'0')];
  const group=owner(c.id);
  if(group?.points.length)return [group.on?100:0,'Telerruptor T'+group.id+' · '+group.points.map(p=>'S'+p[0]).join(', ')];
@@ -1327,7 +1360,10 @@ function draw(){
  const tick=Math.round(elapsed*10);
  let lamps=0,watts=0;
  circuits.forEach((c,i)=>{
-  if(dayView!=='normal'&&hasPresence(c)&&demandAt(c,tick,settings(c).hold))demandWatts+=c.watts-c.cutWatts;
+  if(dayView!=='normal'){
+   const demand=manualDay(c)?(activeWall(c)?c.wall[2]:owner(c.id).on):hasPresence(c)&&demandAt(c,tick,settings(c).hold);
+   if(demand)demandWatts+=c.watts-c.cutWatts;
+  }
   const [level,reason]=c.count?lightState(c,tick):[0,'Sin luminarias asignadas'];
   if(level>0) lamps+=c.count-c.cutCount;
   watts+=level*(c.watts-c.cutWatts)/100;
@@ -1441,7 +1477,7 @@ function render(){
  const ceiling=Math.max(1,...options.map(o=>o.total));
  $('comparison').innerHTML=options.map((o,i)=>'<div class="bar-row'+(i===selectedScenario?' active':'')+'"><span>'+scenarios[i]+'</span><div class="track"><div class="bar" style="width:'+(100*o.total/ceiling)+'%"></div></div><strong>'+euros(o.total)+'</strong></div>').join('');
  const changed=layoutDiff().length>0||activeGroups().length>0||circuits.some(c=>settings(c).mode!==defaults(c,selectedScenario).mode||settings(c).hold!==5);
- $('sceneTitle').textContent=dayView==='normal'?scenarios[selectedScenario]+(changed?' · Ajustado':''):(dayView==='dali'?'DALI':'LED')+' + crepuscular · Solo presencia';
+ $('sceneTitle').textContent=dayView==='normal'?scenarios[selectedScenario]+(changed?' · Ajustado':''):(dayView==='dali'?'DALI':'LED')+' + crepuscular';
 }
 scenarios.forEach((s,i)=>{
  const b=document.createElement('button');
@@ -1735,6 +1771,7 @@ function activeGroups(){
 }
 function packed(){
  const groups=activeGroups().map(g=>[g.id,g.names,g.points]);
+ const manualUsage=circuits.filter(c=>c.dayUse!==undefined).map(c=>[c.id,c.dayUse]);
  const walls=circuits.filter(c=>c.wall).map(c=>[c.id,c.wall]);
  const changes=layoutDiff();
  const modes=circuits.flatMap(c=>c.settings.flatMap((setting,i)=>
@@ -1749,7 +1786,7 @@ function packed(){
   if(ref<0)ref=models.push(key)-1;
   return [x,y,ref];
  })]);
- return JSON.stringify({v:2,dayValues,paths,customOnly,groups,walls,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
+ return JSON.stringify({v:2,dayValues,manualUsage,paths,customOnly,groups,walls,detectors,electrical,modes,inputs,holds,selectedScenario,aisles:aisleDefs,models:models.map(m=>JSON.parse(m)),rows});
 }
 function unpack(data){
  const parsed=JSON.parse(data);
@@ -1759,6 +1796,13 @@ function unpack(data){
  if(parsed.aisles!=null)installAisles(parsed.aisles);
  paths=Array.isArray(parsed.paths)?parsed.paths.filter(validPath).slice(0,30):[];
  customOnly=parsed.customOnly===true;
+ const usage=Array.isArray(parsed.manualUsage)?parsed.manualUsage:[['C2',100],['C10',100],['C12',100],['C18',100]];
+ for(const entry of usage){
+  if(!Array.isArray(entry))continue;
+  const [name,percent]=entry;
+  const circuit=circuits.find(c=>c.id===name);
+  if(circuit&&Number.isFinite(percent)&&percent>=0&&percent<=100)circuit.dayUse=percent;
+ }
  if(Array.isArray(parsed.walls)){
   for(const entry of parsed.walls){
    if(!Array.isArray(entry))continue;
