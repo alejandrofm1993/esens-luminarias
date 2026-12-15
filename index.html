@@ -99,7 +99,9 @@ body:has(#screen.presenting){overflow:hidden}
 #dayStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px 12px;font-size:13px}#dayStrip select,#dayStrip button{font-size:12px;padding:6px}#luxSample{display:flex;align-items:center;gap:6px}#dayStrip #seeStudy{margin-left:auto;background:#b4eddf;color:#113e39}
 .presenting #dayStrip,.editing #dayStrip{display:none}
 @media(max-width:600px){.dayCards{grid-template-columns:1fr}}
-p:empty{display:none}#dayRows input{width:75px;border:1px solid #98bdb5;border-radius:6px;padding:5px;text-align:right;font:inherit;color:#145344;background:#eef9f5}</style></head>
+p:empty{display:none}#dayRows input{width:75px;border:1px solid #98bdb5;border-radius:6px;padding:5px;text-align:right;font:inherit;color:#145344;background:#eef9f5}body:has(#screen.public-view) :is(#autosave,#userCircuits,#openSensors,#editLights,#editSwitches,#timer,#relayDayBox,label:has(#control)){display:none!important}
+body:has(#screen.public-view) input:disabled{opacity:1;color:#234957}
+</style></head>
 <body>
 <header><div class="row"><b>ESENS</b><span>Ingeniería y mantenimiento</span></div><div class="row"><span class="place">Massanassa · Planta baja · Fase II · 15/12/2026</span><button onclick="window.print()">Imprimir informe</button></div></header>
 <div id="autosave"><span id="saveStatus" role="status"></span><button id="saveNow">Guardar ahora</button><button id="toCloud">Abrir en editor privado</button><span id="versionBox" hidden><select id="saveVersions" aria-label="Historial de versiones"></select> <button id="viewVersion">Ver versión</button> <a href="/">Actual</a></span></div>
@@ -1315,7 +1317,7 @@ function dayRender(){
   cell(r.manual?'—':r.hold+' s');
   if(r.manual){
    const use=document.createElement('input');
-   use.type='number';use.min=0;use.max=100;use.step='any';use.required=true;
+   use.readOnly=publicView;use.type='number';use.min=0;use.max=100;use.step='any';use.required=true;
    use.value=r.circuit.dayUse;
    use.setAttribute('aria-label','Demanda de '+r.name+' en % del turno');
    use.onchange=()=>{
@@ -1915,6 +1917,7 @@ function loadRelays(){
  try{
   let data;
   if(fromLink)data=readHash(location.hash);
+  else if(publicView)data=JSON.stringify(publicSnapshot);
   else data=cloudState?cloudState.data:localStorage.getItem(storageKey);
   if(data && (fromLink || data.trim()!=='[]')){
    const design=unpack(data);
@@ -1925,6 +1928,9 @@ function loadRelays(){
  relayId=relayGroups[0]?.id||1;
 }
 const cloudState=null;
+const publicView=!cloudState&&!fromLink&&location.search!=='?editor=1';
+const publicSnapshot={"v":2,"dayValues":[300,150,40,30,40,60,120,0],"manualUsage":[["C2",100],["C10",100],["C12",100],["C18",100]],"paths":[{"name":"Ruta 1","truck":false,"loop":false,"enabled":true,"points":[[1386,903],[1381,1045],[1384,971],[946,1037],[941,1040],[484,1045],[312,1052],[310,1048],[176,1052],[171,1050],[188,939],[190,935],[129,937],[120,940],[106,1062],[427,1096],[472,922],[475,916],[467,818],[469,824],[467,600],[472,462],[464,460],[458,441],[384,489],[389,489],[330,548],[333,605],[289,642],[286,649],[302,665],[327,665],[345,665],[369,676],[377,686],[381,715],[381,722],[374,767],[506,825],[526,827],[562,830],[592,830],[616,828],[641,831],[672,830],[682,828]]}],"customOnly":false,"groups":[[1,["C18"],[[1,1345,870],[2,494,874]],"dali"],[2,["C19"],[[3,1638,1066],[4,1436,871]],"plain"],[3,["C12"],[[5,469,873],[6,1320,870]],"dali"],[4,["C20"],[[7,1368,846],[8,682,862]],"plain"],[5,["C10"],[[9,496,407],[10,478,850]],"dali"]],"walls":[["C1",[1489,403,false]],["C2",[1459,405,false]],["C3",[821,317,false]],["C4",[759,317,false]]],"detectors":{"C5":[[1252,554,39,3,90],[1306,774,221,3,90]],"C6":[[1148,562,37,3,90],[1202,767,212,3,90]],"C7":[[1044,557,40,3,90],[1093,774,219,3,90]],"C8":[[938,555,51,3,90],[993,765,229,3,90]],"C9":[[827,569,45,3,90],[890,769,208,3,90]],"C11":[[810,563,330,3,90],[699,564,214,3,90],[496,395,31,3,90]],"C13":[[512,1008,93,3,90],[924,1011,92,3,90]],"C14":[[548,1001,322,3,90],[545,1072,57,3,90]],"C15":[[645,1000,310,3,90],[645,1071,50,3,90]],"C16":[[746,1001,305,3,90],[742,1074,51,3,90]],"C17":[[843,1003,298,3,90],[841,1069,56,3,90]]},"electrical":[],"modes":[],"inputs":["3000","0.12","0","5","4"],"holds":[["C5",1,30],["C5",2,30],["C6",1,30],["C6",2,30],["C7",1,30],["C7",2,30],["C8",1,30],["C8",2,30],["C9",1,30],["C9",2,30],["C11",1,30],["C11",2,30],["C13",1,30],["C13",2,30],["C14",1,30],["C14",2,30],["C15",1,30],["C15",2,30],["C16",1,30],["C16",2,30],["C17",1,30],["C17",2,30]],"selectedScenario":2,"aisles":[["C1",0,[1477,437],[1383,763]],["C2",2,[1336,487],[891,406]],["C3",2,[915,349],[825,352]],["C4",2,[776,349],[677,351]],["C5",0,[1281,557],[1281,757]],["C6",0,[1176,565],[1175,763]],["C7",0,[1062,562],[1064,762]],["C8",0,[961,565],[960,761]],["C9",0,[857,580],[857,768]],["C10",0,[396,455],[241,771]],["C11",0,[540,765],[816,550]],["C12",0,[133,1119],[458,927]],["C13",0,[577,1031],[868,1028]],["C14",0,[576,938],[576,1101]],["C15",0,[671,936],[679,1104]],["C16",0,[774,936],[776,1109]],["C17",0,[868,932],[868,1120]],["C18",0,[1002,1109],[1355,932]],["C19",0,[1455,927],[1624,1105]],["C20",0,[762,814],[1332,819]]],"models":[[150,11500,0,""]],"rows":[["C1",[[1477,437,0],[1476,605,0],[1396,811,0],[1392,699,0],[1389,600,0],[1392,486,0]]],["C2",[[1330,410,0],[1336,487,0],[1186,491,0],[1185,412,0],[1026,405,0],[1029,498,0],[893,498,0],[891,406,0]]],["C3",[[915,349,0],[825,352,0]]],["C4",[[776,349,0],[677,351,0]]],["C5",[[1281,557,0],[1281,648,0],[1281,757,0]]],["C6",[[1176,565,0],[1176,656,0],[1175,763,0]]],["C7",[[1062,562,0],[1061,662,0],[1064,762,0]]],["C8",[[961,565,0],[958,658,0],[960,761,0]]],["C9",[[857,580,0],[861,662,0],[857,768,0]]],["C10",[[396,455,0],[327,452,0],[257,452,0],[248,582,0],[319,582,0],[397,580,0],[397,667,0],[310,672,0],[243,673,0],[241,771,0],[306,772,0],[397,768,0]]],["C11",[[552,449,0],[548,574,0],[548,657,0],[540,765,0],[642,762,0],[648,649,0],[646,545,0],[816,550,0]]],["C12",[[150,920,0],[144,1032,0],[133,1119,0],[318,1110,0],[317,1035,0],[325,920,0],[458,927,0],[458,1027,0],[453,1113,0]]],["C13",[[577,1031,0],[672,1023,0],[774,1032,0],[868,1028,0]]],["C14",[[576,938,0],[576,1101,0]]],["C15",[[671,936,0],[679,1104,0]]],["C16",[[774,936,0],[776,1109,0]]],["C17",[[868,932,0],[868,1120,0]]],["C18",[[1008,931,0],[1002,1005,0],[1002,1109,0],[1177,1102,0],[1181,1008,0],[1180,931,0],[1355,932,0],[1355,1008,0],[1359,1098,0]]],["C19",[[1455,927,0],[1450,1008,0],[1442,1109,0],[1624,1105,0],[1606,1009,0],[1599,926,0]]],["C20",[[762,814,0],[913,815,0],[1013,816,0],[1116,816,0],[1224,820,0],[1332,819,0]]],[null,[[1391,389,0],[454,387,0]]]]};
+if(publicView)$('screen').classList.toggle('public-view',true);
 let revision=cloudState?.head||0;
 let preview=Boolean(cloudState&&(fromLink||cloudState.preview));
 let invalidDesign=false;
@@ -1939,6 +1945,7 @@ function statusSave(text){
  $('saveStatus').textContent=text;
 }
 function persist(){
+ if(publicView)return;
  if(invalidDesign){statusSave('Error de lectura · Guardado bloqueado para proteger el original');return;}
  const data=packed();
  if(cloudState){
@@ -1993,6 +2000,10 @@ function addVersion(row){
  $('saveVersions').value=row.id;
 }
 function initSave(){
+ if(publicView){
+  for(const id of ['hours','tariff','goalLux','midLux','midShare','fullShare','driverExtra','directExtra','daliExtra','busExtra','control','relayDay','hold'])$(id).disabled=true;
+  return;
+ }
  $('saveNow').onclick=()=>{
   if(preview){
    if(!confirm('¿Guardar este diseño como versión actual? La anterior se conserva en el historial.'))return;
