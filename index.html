@@ -257,6 +257,7 @@ p:empty{display:none}#dayRows input{width:75px;border:1px solid #98bdb5;border-r
 <select id="circuit" class="wide" aria-label="Circuito seleccionado"></select>
 <div class="state" id="state"><b id="level"></b><span id="reason"></span></div>
 <label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="wall">Interruptor</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
+<div id="relayDayBox" hidden><label>Control del telerruptor<select id="relayDay"><option value="plain">Manual</option><option value="direct">Crepuscular</option><option value="dali">Crepuscular + DALI</option></select></label><p class="hint" id="relayDayState" role="status"></p></div>
 <div id="timer"><label for="hold">Retardo al salir (0–60 s) <output id="delay"></output></label><input id="hold" class="range" type="range" min="0" max="60" step="1" value="5"></div>
 <button id="pulse" class="wide" hidden>Pulsar</button>
 
@@ -1220,8 +1221,40 @@ let previewLux=150;
 function hasPresence(c){
  return c.count>0&&detectors[c.id]?.length!==0&&!activeWall(c)&&!owner(c.id)?.points.length&&['sensor','dali'].includes(settings(c).mode);
 }
+function relayLevel(group){
+ if(!group.dayMode||group.dayMode==='plain')return 100;
+ const mode=dayView==='normal'?group.dayMode:dayView;
+ return 100*daylightLevel(mode==='dali',relayLux(),dayValues[0]);
+}
+function relayLux(){
+ return dayView==='normal'?[0,dayValues[1],dayValues[0]][Number($('sun').value)]:previewLux;
+}
+function relayStatus(){
+ const group=circuits[selected]&&owner(circuits[selected].id);
+ $('relayDayBox').hidden=!group?.points.length;
+ if(!group?.points.length)return;
+ $('relayDay').value=group.dayMode||'plain';
+ const level=relayLevel(group);
+ const status=level===0?'Encendido bloqueado':group.on?'Encendido al '+decimal.format(level)+' %':'Apagado';
+ $('relayDayState').textContent='T'+group.id+' · '+status+(group.dayMode&&group.dayMode!=='plain'?' · '+relayLux()+' / '+dayValues[0]+' lx':'');
+}
+function syncDaylight(){
+ for(const group of activeGroups()){
+  if(relayLevel(group)===0)group.on=false;
+ }
+ drawPoints();relayStatus();draw();
+}
+$('relayDay').onchange=()=>{
+ const group=owner(circuits[selected].id);
+ if(!group)return;
+ group.dayMode=$('relayDay').value;
+ for(const c of circuits)if(group.names.includes(c.id)&&group.dayMode!=='plain')c.dayUse??=100;
+ historySteps.length=0;
+ syncDaylight();dayRender();persist();
+};
 function manualDay(c){
- return c.count>0&&c.dayUse!==undefined&&(activeWall(c)||!!owner(c.id)?.points.length);
+ const group=owner(c.id);
+ return c.count>0&&c.dayUse!==undefined&&(activeWall(c)||(!!group?.points.length&&group.dayMode!=='plain'));
 }
 function demandAt(c,tick,hold){
  return c.kinds[tick]>0||c.detections[tick]<hold*10;
@@ -1310,30 +1343,34 @@ function initDay(){
     return;
    }
    dayValues=values;
-   dayRender();draw();persist();
+   dayRender();syncDaylight();persist();
   };
  });
  $('dayPreview').onchange=()=>{
   dayView=$('dayPreview').value;
   $('luxSample').hidden=dayView==='normal';
   $('sun').disabled=dayView!=='normal';
-  render();draw();
+  render();syncDaylight();
  };
- $('dayLux').oninput=()=>{previewLux=Number($('dayLux').value);draw();};
+ $('dayLux').oninput=()=>{previewLux=Number($('dayLux').value);syncDaylight();};
  $('seeMap').onclick=()=>$('screen').scrollIntoView({block:'center'});
  $('seeStudy').onclick=()=>$('dayStudy').scrollIntoView({block:'start'});
 }
 
 function lightState(c,tick){
+ const relay=owner(c.id);
+ if(relay?.points.length){
+  const level=relayLevel(relay);
+  return [relay.on?level:0,level?'Telerruptor T'+relay.id+' · '+relay.points.map(p=>'S'+p[0]).join(', '):'Luz natural suficiente'];
+ }
  if(dayView!=='normal'&&manualDay(c)){
-  const on=activeWall(c)?c.wall[2]:owner(c.id).on;
+  const on=c.wall[2];
   if(!on)return [0,'Mando apagado'];
   const level=100*daylightLevel(dayView==='dali',previewLux,dayValues[0]);
   return [level,level?'Mando activo · '+previewLux+' lx':'Luz natural suficiente'];
  }
  if(activeWall(c))return [c.wall[2]?100:0,'Interruptor · '+(c.wall[2]?'I':'0')];
- const group=owner(c.id);
- if(group?.points.length)return [group.on?100:0,'Telerruptor T'+group.id+' · '+group.points.map(p=>'S'+p[0]).join(', ')];
+
  const {mode,hold,on}=settings(c);
  const sun=Number($('sun').value);
  const dim=[100,65,35][sun];
@@ -1422,6 +1459,7 @@ function choose(index){
  $('renameBox').hidden=aisleDefs===null;
  $('renameInput').value=chosen.name;
  selected=index;
+ relayStatus();
  const c=circuits[index];
  const current=settings(c);
  $('circuit').value=index;
@@ -1513,7 +1551,7 @@ $('hold').oninput=e=>{
  $('delay').textContent=value+' s';
  render();draw();
 };
-$('sun').onchange=draw;
+$('sun').onchange=syncDaylight;
 for(const id of ['people','lifts'])$(id).onchange=()=>{prepareDetections();dayRender();draw();};
 for(const id of ['hours','tariff'])$(id).oninput=render;
 $('routes').onclick=()=>{
@@ -1751,7 +1789,7 @@ function decodeGroups(encoded){
  const groupIds=new Set();
  const pointIds=new Set();
  const validId=n=>Number.isInteger(n)&&n>=1&&n<=9999;
- return entries.map(([id,names,points])=>{
+ return entries.map(([id,names,points,mode])=>{
   if(!validId(id)||groupIds.has(id)||!Array.isArray(names)||!Array.isArray(points)||!names.length||!points.length)throw Error();
   groupIds.add(id);
   for(const name of names){
@@ -1763,14 +1801,16 @@ function decodeGroups(encoded){
    pointIds.add(number);
   }
   if(pointIds.size>160)throw Error();
-  return {id,names,points,on:true};
+  const auto=names.every(name=>circuits.some(c=>c.id===name&&c.dayUse!==undefined));
+  const dayMode=['plain','direct','dali'].includes(mode)?mode:(auto?'dali':'plain');
+  return {id,names,points,dayMode,on:dayMode==='plain'};
  });
 }
 function activeGroups(){
  return relayGroups.filter(g=>g.names.length&&g.points.length);
 }
 function packed(){
- const groups=activeGroups().map(g=>[g.id,g.names,g.points]);
+ const groups=activeGroups().map(g=>[g.id,g.names,g.points,g.dayMode||'plain']);
  const manualUsage=circuits.filter(c=>c.dayUse!==undefined).map(c=>[c.id,c.dayUse]);
  const walls=circuits.filter(c=>c.wall).map(c=>[c.id,c.wall]);
  const changes=layoutDiff();
@@ -2016,7 +2056,10 @@ function assign(name){
  }
  checkpoint();
  if(assigned)target.names=target.names.filter(n=>n!==name);
- else target.names.push(name);
+ else{
+  target.names.push(name);
+  if(target.dayMode&&target.dayMode!=='plain')circuits.find(c=>c.id===name).dayUse??=100;
+ }
  changed();
 }
 function addPoint(x,y){
@@ -2042,7 +2085,7 @@ function removePoint(number){
  changed();
 }
 function toggleRelay(group){
- group.on=!group.on;
+ group.on=!group.on&&relayLevel(group)>0;
  drawPoints();
  choose(circuits.findIndex(c=>group.names.includes(c.id)));
 }
