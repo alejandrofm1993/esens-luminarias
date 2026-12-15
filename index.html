@@ -256,7 +256,7 @@ p:empty{display:none}#dayRows input{width:75px;border:1px solid #98bdb5;border-r
 <h2>Control por pasillo</h2>
 <select id="circuit" class="wide" aria-label="Circuito seleccionado"></select>
 <div class="state" id="state"><b id="level"></b><span id="reason"></span></div>
-<label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="wall">Interruptor</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
+<label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Encendido fijo</option><option value="day">Crepuscular</option><option value="wall">Interruptor</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
 <div id="relayDayBox" hidden><label>Control del telerruptor<select id="relayDay"><option value="plain">Manual</option><option value="direct">Crepuscular</option><option value="dali">Crepuscular + DALI</option></select></label><p class="hint" id="relayDayState" role="status"></p></div>
 <div id="timer"><label for="hold">Retardo al salir (0–60 s) <output id="delay"></output></label><input id="hold" class="range" type="range" min="0" max="60" step="1" value="5"></div>
 <button id="pulse" class="wide" hidden>Pulsar</button>
@@ -292,7 +292,7 @@ p:empty{display:none}#dayRows input{width:75px;border:1px solid #98bdb5;border-r
 
 </section>
 <section class="economy"><div class="row"><h2>Estimación anual por zonas</h2><span class="sub" id="annualScenario"></span></div>
-<div class="stats"><div><small>Inversión instalada</small><strong id="investment"></strong><small>Equipos, control y montaje</small></div><div><small>Consumo anual</small><strong id="energy"></strong><small id="energyCaption"></small></div><div><small>Coste anual de energía</small><strong id="annual"></strong><small id="annualCaption"></small></div><div><small>Retorno adicional</small><strong id="payback"></strong><small>Frente a LED por turno</small></div></div>
+<div class="stats"><div><small>Inversión instalada</small><strong id="investment"></strong><small>Equipos, control y montaje</small></div><div><small>Consumo anual</small><strong id="energy"></strong><small id="energyCaption"></small></div><div><small>Coste anual de energía</small><strong id="annual"></strong><small id="annualCaption"></small></div><div><small>Retorno adicional</small><strong id="payback"></strong><small>Frente a LED por zonas</small></div></div>
 <div class="details"><div><h3>Coste total a 5 años</h3><div id="comparison"></div><small>Tarifa constante · Sin IVA, mantenimiento ni financiación</small></div>
 <div><h3>Consumo anual</h3><div class="inputs"><label>Horas de turno al año<input id="hours" type="number" min="0" max="8760" step="1" required value="3000"></label><label>Tarifa (€/kWh)<input id="tariff" type="number" min="0" max="10" step=".001" required value=".17"></label></div></div></div>
 <div class="note"><span id="lampCount"></span> luminarias · <span id="ratedPower"></span> instalados</div></section></main>
@@ -334,7 +334,8 @@ const zones = [
 
  factors:[1,.76,.62], costs:[170,390,970]}
 ];
-const scenarios = ['LED por turno','LED por zonas','LED con DALI'];
+const scenarios = {1:'LED por zonas',2:'LED con DALI'};
+const scenarioIds=Object.keys(scenarios).map(Number);
 const $ = id => document.getElementById(id);
 const number = new Intl.NumberFormat('es-ES',{maximumFractionDigits:0});
 const decimal = new Intl.NumberFormat('es-ES',{maximumFractionDigits:1});
@@ -471,7 +472,7 @@ function updateBatch(){
  const relay=c&&owner(c.id);
  const sensors=c&&detectors[c.id]?.length;
  if($('batchControl').value==='wall'&&value!=='pending'){
-  $('batchHint').textContent='Interruptor común a los tres escenarios';
+  $('batchHint').textContent='Interruptor común a ambos escenarios';
   return;
  }
  if(relay?.points.length&&$('batchControl').value==='sensor'){
@@ -1374,7 +1375,7 @@ function lightState(c,tick){
  const {mode,hold,on}=settings(c);
  const sun=Number($('sun').value);
  const dim=[100,65,35][sun];
- if(mode==='fixed')return [100,'Encendido durante el turno'];
+ if(mode==='fixed')return [100,'Encendido fijo'];
  if(mode==='regulate')return [dim,'Regulación por luz natural'];
  if(mode==='day')return [sun===2?0:100,sun===2?'Luz natural suficiente':'Luz natural bajo el umbral'];
  if(mode==='manual')return [on?100:0,'Mando por pulsador'];
@@ -1496,30 +1497,30 @@ function render(){
  dayRender();
  const hours=validInput('hours',3000);
  const tariff=validInput('tariff',.17);
- const options=scenarios.map((_,i)=>totals(i,hours,tariff));
- const base=options[0],current=options[selectedScenario];
+ const options=scenarioIds.map(id=>({id,...totals(id,hours,tariff)}));
+ const base=options[0],current=options.find(option=>option.id===selectedScenario);
  const saving=base.annual-current.annual;
  $('investment').textContent=euros(current.investment);
  $('energy').textContent=number.format(current.energy)+' kWh';
- $('energyCaption').textContent=base.energy>0&&selectedScenario?'−'+number.format((1-current.energy/base.energy)*100)+' % frente a LED por turno':'Consumo anual de referencia';
+ $('energyCaption').textContent=base.energy>0&&current!==base?'−'+number.format((1-current.energy/base.energy)*100)+' % frente a LED por zonas':'Consumo anual de referencia';
  $('annual').textContent=euros(current.annual);
- $('annualCaption').textContent=selectedScenario?euros(saving)+' de ahorro al año':'Escenario de referencia';
+ $('annualCaption').textContent=current!==base?euros(saving)+' de ahorro al año':'Escenario de referencia';
  $('payback').textContent=saving>0?decimal.format((current.investment-base.investment)/saving)+' años':'—';
  $('annualScenario').textContent='Perfil anual · '+scenarios[selectedScenario];
  const z=zones[selectedZone];
  $('zoneName').textContent=z.name;
 
  $('zoneInfo').textContent=z.lamps+' focos · '+number.format(z.watts)+' W · '+number.format(z.factors[selectedScenario]*100)+' % de uso · '+number.format(z.watts/1000*hours*z.factors[selectedScenario])+' kWh/año';
- $('scenarios').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===selectedScenario));
+ $('scenarios').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',scenarioIds[i]===selectedScenario));
  $('zones').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===selectedZone));
  const ceiling=Math.max(1,...options.map(o=>o.total));
- $('comparison').innerHTML=options.map((o,i)=>'<div class="bar-row'+(i===selectedScenario?' active':'')+'"><span>'+scenarios[i]+'</span><div class="track"><div class="bar" style="width:'+(100*o.total/ceiling)+'%"></div></div><strong>'+euros(o.total)+'</strong></div>').join('');
+ $('comparison').innerHTML=options.map(o=>'<div class="bar-row'+(o.id===selectedScenario?' active':'')+'"><span>'+scenarios[o.id]+'</span><div class="track"><div class="bar" style="width:'+(100*o.total/ceiling)+'%"></div></div><strong>'+euros(o.total)+'</strong></div>').join('');
  const changed=layoutDiff().length>0||activeGroups().length>0||circuits.some(c=>settings(c).mode!==defaults(c,selectedScenario).mode||settings(c).hold!==5);
  $('sceneTitle').textContent=dayView==='normal'?scenarios[selectedScenario]+(changed?' · Ajustado':''):(dayView==='dali'?'DALI':'LED')+' + crepuscular';
 }
-scenarios.forEach((s,i)=>{
+scenarioIds.forEach(i=>{
  const b=document.createElement('button');
- b.textContent=s;
+ b.textContent=scenarios[i];
  b.onclick=()=>{selectedScenario=i;choose(selected);};
  $('scenarios').append(b);
 });
@@ -1861,7 +1862,7 @@ function unpack(data){
    }
   }
  }
- if([0,1,2].includes(parsed.selectedScenario))selectedScenario=parsed.selectedScenario;
+ selectedScenario=scenarioIds.includes(parsed.selectedScenario)?parsed.selectedScenario:1;
  if(Array.isArray(parsed.inputs)){
   ['hours','tariff','sun','people','lifts'].forEach((id,i)=>{
    const el=$(id),previous=el.value;
