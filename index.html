@@ -257,7 +257,7 @@ body:has(#screen.presenting){overflow:hidden}
 <select id="circuit" class="wide" aria-label="Circuito seleccionado"></select>
 <div class="state" id="state"><b id="level"></b><span id="reason"></span></div>
 <label>Mando<select id="control"><option value="sensor">Presencia</option><option value="dali">Presencia + DALI</option><option value="fixed">Por turno</option><option value="day">Crepuscular</option><option value="wall">Interruptor</option><option value="manual">Pulsador</option><option value="linked" disabled>Telerruptor</option></select></label>
-<div id="timer"><label for="hold">Retardo al salir <output id="delay"></output></label><input id="hold" class="range" type="range" min="0" max="30" step="1" value="5"></div>
+<div id="timer"><label for="hold">Retardo al salir (0–60 s) <output id="delay"></output></label><input id="hold" class="range" type="range" min="0" max="60" step="1" value="5"></div>
 <button id="pulse" class="wide" hidden>Pulsar</button>
 <p class="hint" id="rule"></p>
 </section>
@@ -960,6 +960,7 @@ const vehicles=[
  [[0,1100,1047],[6,871,1047],[9,871,1111],[14,871,965],[17,871,1047],[20,777,1047],[24,777,910],[30,777,1114],[32,777,1047],[47,1382,1047],[50,1382,949],[54,1530,949],[58,1382,949],[70,1390,401],[84,1382,1047],[90,1100,1047]]
 ];
 const duration=90;
+const maxHoldSeconds=60;
 function outAndBack(points,offset) {
  return {keys:timedRoute(points.concat(points.slice(0,-1).reverse())),offset};
 }
@@ -1202,7 +1203,7 @@ function prepareDetections(){
   c.kinds=new Uint8Array(duration*10+1);
  }
  const last=circuits.map(()=>-10000);
- for(let tick=-300;tick<=duration*10;tick++){
+ for(let tick=-maxHoldSeconds*10;tick<=duration*10;tick++){
   const positions=activeActors.map(a=>({...poseAt(a,tick/10),kind:a.vehicle?1:2}));
   circuits.forEach((c,i)=>{
    let type=0;
@@ -1796,7 +1797,7 @@ function unpack(data){
    if(!Array.isArray(entry))continue;
    const [id,i,hold]=entry;
    const c=circuits.find(item=>item.id===id);
-   if(c&&[0,1,2].includes(i)&&Number.isInteger(hold)&&hold>=0&&hold<=30){
+   if(c&&[0,1,2].includes(i)&&Number.isInteger(hold)&&hold>=0&&hold<=maxHoldSeconds){
     c.settings[i]??=defaults(c,i);
     c.settings[i].hold=hold;
    }
